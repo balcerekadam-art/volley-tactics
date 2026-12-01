@@ -1,0 +1,4 @@
+Node 22: 9/9 engine tests passed.
+JavaScript syntax: engine.js and app.js passed node --check.
+Browser smoke test: BLOCKED (Chromium navigation denied by environment policy, both file URL and localhost). No claim of successful browser or iPad test.
+PWA offline, printing/PDF and touch-screen operation require deployment and hands-on verification.
