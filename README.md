@@ -40,3 +40,6 @@ Atak automatycznie podpowiada kierunek wystawy na podstawie roli i linii, nie sa
 
 ## Aktualizacja 0.3 · Team Manager
 Drużyny → Nowa drużyna → dodaj zawodników → Zapisz drużynę. Następnie Nowy mecz na karcie drużyny, wybierz kadrę (× usuwa tylko z danego meczu) i ustawienie. Zmiany w stałej kadrze nie modyfikują historycznych raportów. Raport → Zakończ mecz zapisuje ostatni set i przenosi mecz do archiwum. Rozpoczęcie następnego meczu bez zakończenia poprzedniego zachowuje go jako przerwany. Statystyki drużyny sumują kontakty z zakończonych meczów (opcjonalnie przerwanych), filtr dat i pozycji. Kopia zapisuje całą bazę JSON; wczytanie pełnej kopii zastępuje bazę po potwierdzeniu. Poprzedni klucz lokalny 0.2 zachowany. Archiwalne raporty tylko do odczytu. Dane osobowe nie są wysyłane do GitHuba. Przed aktualizacją i regularnie podczas sezonu wykonuj kopię poza aplikacją.
+
+## 0.3.1 · Block Engine
+Wybierz zawodnika i ocenę bloku, następnie dotknij numerów partnerów (opcjonalnie). Zmień autora oceny lub wybierz Nieustalony. Nie trzeba zatwierdzać. Zapis wyniku pozostaje ręczny. Raport pokazuje liczebność i współpracę oraz udział indywidualny; starsze bloki mają nieznaną liczebność. Kopia bazy przed aktualizacją zalecana.

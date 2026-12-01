@@ -25,3 +25,6 @@ Rozegranie: Z4, Z3, Z2, Pipe, Z1, Z5, inne. 0.2: zarejestrowany atak automatyczn
 
 ## Do ustalenia przed wersją 0.2
 Dokładne kryteria jakości przyjęcia, zagrywki, obrony i wybloku. Czy rozróżniać blok bez dotknięcia piłki, błędy wymuszone oraz niewymuszone? Jak przypisywać blok podwójny? Wersja 0.1 zapisuje pojedynczego zawodnika. Czy rozkład rozegrania ma uwzględniać tempo, kombinacje i fazę? Nie wprowadzamy dodatkowych kliknięć bez zatwierdzenia ich wartości przez trenera.
+
+## 0.3.1 · Blok grupowy
+Próby i punkty zespołu liczymy raz na zdarzenie, niezależnie od 1–3 uczestników. Indywidualne oceny i punkty tylko dla przypisanego autora; opcja nieustalony pozostawia ocenę wyłącznie drużynie. Udział (w tym w bloku punktowym, wybloku, błędzie) jest odrębną statystyką i nie oznacza indywidualnej winy ani punktu. Skuteczność punktowa = liczba zdarzeń # / liczba zapisanych bloków danego rodzaju × 100. Współpraca: dokładny zestaw dwóch/trzech uczestników; potrójny nie jest trzema podwójnymi. Starsze bloki bez danych grupowych mają nieznany rozmiar, zachowują autora. Statystyki meczowe i sezonowe liczą wyłącznie zarejestrowane zdarzenia.

@@ -6,3 +6,5 @@ PWA offline, printing/PDF and touch-screen operation require deployment and hand
 0.2: 16/16 engine tests (existing 9 + 7 new) passed in JS execution harness; strict equality/deep array assertions. Engine, app and service-worker syntax compiled. Browser/iPad layout, PDF and offline tests pending. No claim of Node/browser run for 0.2.
 
 0.3: 23/23 engine tests in JS harness; 7 new tests for team DB, historical snapshots, migration, archive, aggregates, import and former players. Minimal simulated DOM smoke test: fresh/legacy startup, teams, edit/cancel, season, finish and archived report passed. JS syntax compiled. Actual iPad/PDF/offline and large database performance pending.
+
+0.3.1: 29/29 engine tests in JS harness, 6 new block tests; syntax compiled; simulated DOM: group panel, double/triple block, unknown credit, report, undo and local save passed. iPad touch, layout and PDF pending.
