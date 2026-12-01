@@ -1,4 +1,4 @@
-# STATISTICAL ENGINE · wersja robocza 0.1
+# STATISTICAL ENGINE · wersja robocza 0.2
 Oceny nie są jeszcze zatwierdzonym standardem użytkownika. Nie udają pełnego systemu Data Volley.
 
 | Element | # | + | − lub / | = |
@@ -9,7 +9,7 @@ Oceny nie są jeszcze zatwierdzonym standardem użytkownika. Nie udają pełnego
 | Blok | punkt | wyblok | nieskuteczny kontakt | błąd |
 | Obrona | doskonała | pozytywna | negatywna | błąd |
 
-Rozegranie: Z4, Z3, Z2, Pipe, Z1, Z5, inne. Każda wystawa jest zapisywana ręcznie dla wybranego zawodnika. Brak automatycznego przypisania.
+Rozegranie: Z4, Z3, Z2, Pipe, Z1, Z5, inne. 0.2: zarejestrowany atak automatycznie tworzy pochodny zapis dystrybucji dla jedynego aktywnego rozgrywającego (jeżeli nie jest atakującym), gdy znany jest start. Domyślny start to szacunek wg roli oraz linii: P przód Z4, tył Pipe; A przód Z2, tył Z1; Ś przód Z3; inne przypadki wymagają wskazania. Można poprawić start lub usunąć założone przypisanie. Bezpośrednio poprzedzająca ręczna wystawa tego R przy tym samym wyniku nie jest dublowana. Cofnięcie ataku usuwa również pochodną wystawę. Dane historyczne 0.1 nie są sztucznie uzupełniane. Kierunki własnego ataku i zagrywki są opcjonalne: początek, cel w strefach rywala lub aut. Brak celu nie oznacza autu. Statystyki rozkładu obejmują tylko zarejestrowane lub wnioskowane wystawy; nie są pełnym pomiarem wystaw.
 
 ## Wzory
 - Próby: wszystkie zapisane kontakty danego elementu.

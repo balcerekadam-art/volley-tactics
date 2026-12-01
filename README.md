@@ -34,3 +34,6 @@ Utwórz puste repozytorium `volley-tactics`. Wgraj zawartość tego katalogu (ni
 - `tests/browser_test.py`: plan automatycznego testu Chromium (wymaga Playwright i lokalnego serwera na porcie 8765). Nie został ukończony: polityka środowiska blokuje nawigację przeglądarki do plików i localhost. Przed użyciem na meczu wymagany test na rzeczywistym iPadzie.
 
 **Ważne:** to prototyp, nie zatwierdzony program meczowy. Przechowuje jeden mecz. Przed rozpoczęciem nowego zapisz niezależną kopię JSON. Czyszczenie danych Safari może usunąć mecz; kopia JSON jest niezbędna. Wczytanie kopii jest dostępne w górnym menu; zastąpienie istniejącego meczu wymaga potwierdzenia. Nie ma jeszcze pełnego archiwum, kontroli wszystkich przepisów, własnych map ataku i zagrywki ani zweryfikowanego PDF na iPadOS.
+
+## Aktualizacja 0.2
+Atak automatycznie podpowiada kierunek wystawy na podstawie roli i linii, nie samej strefy rotacyjnej. Po ataku lub zagrywce można jednym kliknięciem dodać cel (strefy rywala / aut), opcjonalnie poprawić start. Nie trzeba uzupełniać kierunku, aby zapisać kontakt. Raporty pokazują mapy, trasy i liczbę nieuzupełnionych kontaktów. Zachowano dotychczasowe dane lokalne. Przed aktualizacją zalecana kopia JSON. Po publikacji zamknij i ponownie uruchom PWA online; zweryfikuj napis PROTOTYPE 0.2.

@@ -27,3 +27,6 @@ Kadra i ustawienia początkowe, ręczny wynik, rotacja, korekta serwującej stro
 
 ## Kolejność rozwoju
 0.1: test dotykowy i korekta panelu; 0.2: dopracowanie ocen, korekty i zdarzeń meczu; 0.3: szybki zapis map, analiza rozegrania i rywala; 0.4: finalny layout raportów PDF; 0.5: archiwum i sezon; 1.0: zatwierdzenie po realnych testach meczowych.
+
+## Wersja 0.2 · Tactical Quick Entry
+Użytkownik potwierdził uruchomienie na iPad Air 5 i wykonanie podstawowych testów. Zaakceptował automatyczne rozłożenie rozegrania oraz potrzebę kierunków ataku i zagrywki. Standardowy zapis nadal maks. 2 dotknięcia; po ataku/zagrywce opcjonalna korekta startu i wskazanie celu w panelu bez okna modalnego. Wystawy automatyczne i szacowany start są jawnie oznaczone w raporcie. Rzeczywista strefa ataku nie wynika jednoznacznie z rotacji; podpowiedź można zmienić. Nie zmieniono klucza localStorage ani formatu bazowego danych. Własne mapy i tabele kierunków dostępne w raporcie drużynowym i indywidualnym. Test interfejsu 0.2 na iPadzie pozostaje otwarty.
