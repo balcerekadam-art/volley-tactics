@@ -43,3 +43,6 @@ Drużyny → Nowa drużyna → dodaj zawodników → Zapisz drużynę. Następni
 
 ## 0.3.1 · Block Engine
 Wybierz zawodnika i ocenę bloku, następnie dotknij numerów partnerów (opcjonalnie). Zmień autora oceny lub wybierz Nieustalony. Nie trzeba zatwierdzać. Zapis wyniku pozostaje ręczny. Raport pokazuje liczebność i współpracę oraz udział indywidualny; starsze bloki mają nieznaną liczebność. Kopia bazy przed aktualizacją zalecana.
+
+## 0.3.2 · Match Editor
+Archiwum → Usuń przenosi mecz do kosza. Kosz → Przywróć lub Usuń trwale. Raport / stopka meczu → PLAY-BY-PLAY, także z karty archiwum. Wybierz set, filtr i Edytuj lub Usuń. Zmiana oceny nie zmienia tablicy wyników, korekta punktu przelicza ustawienie i późniejsze kontakty z numerem kolejności. Starsze kontakty i punkty nie mają wspólnej chronologii. Korekty zmiany/libero są walidowane. Wykonaj kopię przed edycją. Eksperyment VOICE SCOUT odłożony (Project Bible).

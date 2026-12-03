@@ -28,3 +28,6 @@ Dokładne kryteria jakości przyjęcia, zagrywki, obrony i wybloku. Czy rozróż
 
 ## 0.3.1 · Blok grupowy
 Próby i punkty zespołu liczymy raz na zdarzenie, niezależnie od 1–3 uczestników. Indywidualne oceny i punkty tylko dla przypisanego autora; opcja nieustalony pozostawia ocenę wyłącznie drużynie. Udział (w tym w bloku punktowym, wybloku, błędzie) jest odrębną statystyką i nie oznacza indywidualnej winy ani punktu. Skuteczność punktowa = liczba zdarzeń # / liczba zapisanych bloków danego rodzaju × 100. Współpraca: dokładny zestaw dwóch/trzech uczestników; potrójny nie jest trzema podwójnymi. Starsze bloki bez danych grupowych mają nieznany rozmiar, zachowują autora. Statystyki meczowe i sezonowe liczą wyłącznie zarejestrowane zdarzenia.
+
+## 0.3.2 · Korekty
+Dziennik przechowuje jedną pozycję na faktycznie zapisane zdarzenie; pochodne wystawy są liczone z ataku. Edycja oceny nie wpływa na wynik. Zmiana strony punktu/usunięcie zdarzenia przelicza wynik, rotację i kontekst późniejszych kontaktów z `seq`. Wartości historyczne sprzed korekty zachowane w recordedScore/recordedRotation; niespójny uczestnik oznaczony ostrzeżeniem, nie przypisujemy go automatycznie innemu graczowi. Stare kontakty bez `seq` zachowują poprzedni kontekst. Kosz wyłączony z agregacji.
