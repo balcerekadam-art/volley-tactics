@@ -46,3 +46,6 @@ Wybierz zawodnika i ocenę bloku, następnie dotknij numerów partnerów (opcjon
 
 ## 0.3.2 · Match Editor
 Archiwum → Usuń przenosi mecz do kosza. Kosz → Przywróć lub Usuń trwale. Raport / stopka meczu → PLAY-BY-PLAY, także z karty archiwum. Wybierz set, filtr i Edytuj lub Usuń. Zmiana oceny nie zmienia tablicy wyników, korekta punktu przelicza ustawienie i późniejsze kontakty z numerem kolejności. Starsze kontakty i punkty nie mają wspólnej chronologii. Korekty zmiany/libero są walidowane. Wykonaj kopię przed edycją. Eksperyment VOICE SCOUT odłożony (Project Bible).
+
+## 0.4.0 · Dynamic Court / Quick Scout
+Drużyny → Formacje: wybierz R1–R6 lub S1–S6, ustaw kropki i zapisz każdą formację. Domyślne schematy orientacyjne. Mecz automatycznie pokazuje przyjęcie lub naszą zagrywkę, a panel Quick Scout łączy numer z oceną. Kierunek i blok grupowy opcjonalne. Przycisk Klasyczny przywraca poprzedni panel. Wynik nadal ręczny. Auto Score i Code Engine odłożone do kolejnych etapów. Wykonaj kopię przed aktualizacją.

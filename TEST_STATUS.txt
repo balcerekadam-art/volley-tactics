@@ -10,3 +10,5 @@ PWA offline, printing/PDF and touch-screen operation require deployment and hand
 0.3.1: 29/29 engine tests in JS harness, 6 new block tests; syntax compiled; simulated DOM: group panel, double/triple block, unknown credit, report, undo and local save passed. iPad touch, layout and PDF pending.
 
 0.3.2: 38/38 engine tests in JS harness; 9 new tests for sequencing, archive edits, point replay, legacy compatibility, trash, block and lineup editing. Syntax compiled; simulated DOM: archive journal, edit dialog, remove contact, report, trash and restore. Actual iPad, modal controls, PDF and offline tests pending.
+
+0.4.0: 41/41 engine tests in JS harness; 3 new formation tests; syntax compiled. Simulated DOM: quick contacts, point, phase, classic fallback, editor save and switch. Real iPad layout, drag and match ergonomics pending. Auto score/code engine not implemented.
