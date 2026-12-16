@@ -54,3 +54,6 @@ Zgłoszenie: chwilowe odcięcie Apple Pencil po pierwszej cyfrze. Zmieniono powi
 
 ### INK SCOUT LAB 001.2 · iPad INPUT ISOLATION
 Po zgłoszeniu dalszych przerw dodano alternatywną ścieżkę Touch Events (domyślną dla tego testu), Pointer Events z blokadą touchmove, odrzucanie dłoni (tylko rysik domyślnie), odzyskiwanie brakującego zakończenia poprzedniego kontaktu, dłuższe odłożenie zapisu oraz wyłączenie ciężkiego fallbacku rozpoznawania na wątku UI. Brak automatycznej analizy bez Web Worker, surowe notatki zachowane. Osobny test ink-lab/pen-test.html bez bazy i OCR; diagnostyka zdarzeń do eksportu. 16 testów symulowanych ścieżek wejścia i składnia. Możliwa interferencja Scribble/WebKit, niepotwierdzona na urządzeniu. Baza i aplikacja główna bez zmian.
+
+### INK SCOUT LAB 001.2 · wynik testu operatora
+Użytkownik potwierdził, że izolowany PEN TEST działa płynnie w trybach A i B, natomiast C reprodukuje problem; wskazuje na ochronę obsługi touch. Nie zmieniać zatwierdzonych ścieżek bez przyczyny. Projekt kolejnego etapu: [INK_SCOUT_002_DESIGN.md](INK_SCOUT_002_DESIGN.md). Właściwe kody użytkownika, kierunki A/S, tracker TO/SUB, zakończenie seta, szacowana dystrybucja rozegrania. Dokument jest propozycją, nie wdrożeniem.
