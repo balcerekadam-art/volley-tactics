@@ -57,3 +57,6 @@ Po zgłoszeniu dalszych przerw dodano alternatywną ścieżkę Touch Events (dom
 
 ### INK SCOUT LAB 001.2 · wynik testu operatora
 Użytkownik potwierdził, że izolowany PEN TEST działa płynnie w trybach A i B, natomiast C reprodukuje problem; wskazuje na ochronę obsługi touch. Nie zmieniać zatwierdzonych ścieżek bez przyczyny. Projekt kolejnego etapu: [INK_SCOUT_002_DESIGN.md](INK_SCOUT_002_DESIGN.md). Właściwe kody użytkownika, kierunki A/S, tracker TO/SUB, zakończenie seta, szacowana dystrybucja rozegrania. Dokument jest propozycją, nie wdrożeniem.
+
+## PRO REPORTS · MATCH THEATRE (plan)
+Użytkownik zaproponował automatyczny raport w formie prezentacji pomeczowej dla zawodników: osobne ekrany drużynowe, kierunki ataku, dystrybucja rozegrania, indywidualne, poprawne zagrania i błędy, kolorowe mapy. Rozwinięcie koncepcji: [MATCH_THEATRE_DESIGN.md](MATCH_THEATRE_DESIGN.md). Plan przyszłego modułu, bez zmian kodu. Najpierw poprawny zapis danych i integracja INK SCOUT.
