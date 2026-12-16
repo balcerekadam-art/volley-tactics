@@ -51,3 +51,6 @@ Zatwierdzony eksperyment po teście terenowym: 12 stref, papier cyfrowy, odręcz
 
 ### INK SCOUT LAB 001.1 · PEN INPUT FIX
 Zgłoszenie: chwilowe odcięcie Apple Pencil po pierwszej cyfrze. Zmieniono powierzchnie pisania na stałe canvas (bez wymiany SVG podczas ruchu), przechwytywanie i zwalnianie wskaźnika także przy anulowaniu, ignorowanie dotyku dłoni tuż po rysiku, odłożony zapis i odświeżanie raportu poza pisaniem. Rozpoznanie w Web Worker (awaryjnie po przerwie), domyślny timeout 2,5 s z wyborem 1,5/4 s lub ręcznie. Surowe pismo zapisywane przed czyszczeniem. Klucz bazy i działająca aplikacja bez zmian. 13 symulowanych sprawdzeń wejścia / zapisu; rzeczywisty iPad do sprawdzenia.
+
+### INK SCOUT LAB 001.2 · iPad INPUT ISOLATION
+Po zgłoszeniu dalszych przerw dodano alternatywną ścieżkę Touch Events (domyślną dla tego testu), Pointer Events z blokadą touchmove, odrzucanie dłoni (tylko rysik domyślnie), odzyskiwanie brakującego zakończenia poprzedniego kontaktu, dłuższe odłożenie zapisu oraz wyłączenie ciężkiego fallbacku rozpoznawania na wątku UI. Brak automatycznej analizy bez Web Worker, surowe notatki zachowane. Osobny test ink-lab/pen-test.html bez bazy i OCR; diagnostyka zdarzeń do eksportu. 16 testów symulowanych ścieżek wejścia i składnia. Możliwa interferencja Scribble/WebKit, niepotwierdzona na urządzeniu. Baza i aplikacja główna bez zmian.
