@@ -1,4 +1,4 @@
-const CACHE = 'volley-tactics-ink-0070';
+const CACHE = 'volley-tactics-ink-0071';
 const assets = [
   ...['theme.css','language.js','profile.js','rotation.js','match-actions.js','report.js','help.js',
       'pdf/pdfmake.min.js','pdf/vfs_fonts.js'].map(name=>'./ink-lab-002/'+name),

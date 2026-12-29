@@ -17,7 +17,7 @@ function pdfTable(table,caption){
   while(cells.length<count)cells.push({});
   return cells;
  });
- const widths=table.classList.contains('participation')?[22,'*',79,47,45,52]:
+ const widths=table.classList.contains('participation')?['*',...(count===6?[95]:[]),42,74,45,57]:
   count<8?Array(count).fill('*'):['*',...Array(6).fill(17),25,41,38,...(count===11?[64]:[])];
  if(caption){
   body.unshift([{...caption,colSpan:count,margin:[0,5,0,4],fontSize:13,bold:true,color:'#ba122b'},...Array(count-1).fill('')]);

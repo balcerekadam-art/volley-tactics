@@ -83,7 +83,7 @@ function openAction(kind){
   $('manualOut').value=$('manualIn').value='';
   $('actionError').textContent='';
   $('subHint').textContent=tracked?.libero?.covered?
-   tr('Wybierz zawodnika zastępowanego przez libero, aby zmienić jego miejsce w składzie.','To substitute in the libero’s slot, select the regular player.')+' '+liberoStatus(tracked):'';
+   tr('Aby przeprowadzić zmianę na pozycji libero, wybierz zawodnika, którego zastępuje.','To substitute in the libero’s slot, select the regular player.')+' '+liberoStatus(tracked):'';
   $('confirmSub').disabled=!!tracked&&!incoming.length;
   if($('confirmSub').disabled)$('actionError').textContent=tr('Brak rezerwowych. Dodaj numer w ustawieniach meczu.','No substitutes available. Add a number in match settings.');
  }
@@ -172,8 +172,8 @@ function playerAppearances(events,filter){
  for(const [key,r] of Object.entries({...db.starts,[db.set]:db.startRotation})){
   if(!r)continue;
   const set=Number(key);
-  for(const n of r.slots)add(set,'our',n,[0,0],tr('Skład','Starter'));
-  includeLineup(set,r,[0,0],tr('Skład','Starter'));
+  for(const n of r.slots)add(set,'our',n,[0,0],'starter');
+  includeLineup(set,r,[0,0],'starter');
  }
  for(const a of db.actions){
   if(a.kind==='sub'){
@@ -214,16 +214,37 @@ function detailTable(title,labels,rows,cls){
 }
 function participationReport(rows,filter){
  const actions=db.actions.filter(a=>(!filter.set||filter.set===a.set)&&(!filter.side||filter.side===a.side));
- const entries=rows.map(row=>[
-  row.set,sideName(row.side)+' · '+playerLabel(row.side,row.number),
-  row.reason+' '+row.score.join(':'),row.contacts,row.rallies||'—',
-  row.rallies?row.won+' / '+(row.rallies-row.won):'—'
- ]);
- const participation=detailTable(tr('Udział w setach','Set participation'),
-  ['Set',tr('Zawodnik','Player'),tr('Pierwszy zapis','First recorded'),tr('Kontakty','Touches'),tr('Akcje','Rallies'),'+ / −'],entries,'participation');
+ // Sum the rally counts before calculating the match percentage. Short
+ // appearances must not carry the same weight as a full set.
+ const totals=new Map();
+ for(const row of rows){
+  if(!row.rallies)continue;
+  const key=row.side+'|'+row.number;
+  const total=totals.get(key);
+  if(total){
+   total.rallies+=row.rallies;
+   total.won+=row.won;
+  }else totals.set(key,{...row});
+ }
+ const singleSet=!!filter.set||db.set===1;
+ const headers=[tr('Zawodnik','Player')];
+ if(singleSet)headers.push(tr('Pierwszy zapis','First recorded'));
+ headers.push(tr('Akcje','Rallies'),tr('Wygr. / przegr.','Won / lost'),tr('Bilans','Net'),tr('Wygrane %','Win %'));
+ const entries=Array.from(totals.values(),row=>{
+  const lost=row.rallies-row.won;
+  const net=row.won-lost;
+  const cells=[playerLabel(row.side,row.number)];
+  if(singleSet){
+   const starter=row.reason==='starter';
+   cells.push(starter?tr('Wyjściowa szóstka','Starting six'):row.reason+' '+row.score.join(':'));
+  }
+  cells.push(row.rallies,row.won+' / '+lost,net>0?'+'+net:net,Math.round(100*row.won/row.rallies)+'%');
+  return cells;
+ });
+ const participation=detailTable(tr('Wpływ zawodnika na wynik','On-court performance'),headers,entries,'participation');
  const log=actions.map(a=>[a.set,a.score.join(':'),sideName(a.side),actionLabel(a.kind),
   a.kind==='sub'?'#'+a.out+' / #'+a.incoming:'—']);
- return participation+(participation?'<small>'+tr('Akcje i bilans wygranych / przegranych tylko dla zapisanych ustawień. Kreska oznacza brak akcji z ustawieniem.','Rallies and wins / losses use tracked lineups. A dash means no tracked rallies for that player.')+'</small>':'')+
+ return participation+(participation?'<small>'+tr('Wynik drużyny w akcjach, w których zawodnik był na boisku.','Team results in tracked rallies with the player on court.')+'</small>':'')+
   detailTable(tr('Przerwy i zmiany','Timeouts and substitutions'),
    ['Set',tr('Wynik','Score'),tr('Strona','Side'),tr('Typ','Type'),tr('Schodzi / wchodzi','Out / in')],log,'actionHistory');
 }

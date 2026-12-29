@@ -92,18 +92,19 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('#confirmSub')
     click('#openCoachReport')
     rows=page.locator('#coachReport .participation tbody tr')
-    expect(rows).to_have_count(18)
+    expect(rows).to_have_count(8)
+    expect(page.locator('#coachReport')).to_contain_text('Wpływ zawodnika na wynik')
     bench=rows.filter(has_text='#8 ·')
-    expect(bench).to_contain_text('ZM 2:1')
-    assert bench.locator('td').all_text_contents()[3:5]==['0','5']
+    assert bench.locator('td').all_text_contents()[1:]==['5','2 / 3','-1','40%']
     expect(rows.filter(has_text='#10 ·')).to_have_count(0)
-    expect(rows.filter(has_text='#9 ·')).to_have_count(1)
+    expect(rows.filter(has_text='#9 ·')).to_have_count(0)
+    expect(page.locator('#coachReport')).to_contain_text('Player 9')
     expect(page.locator('#coachReport .actionHistory tbody tr')).to_have_count(3)
     with page.expect_download(timeout=12000) as download:
         click('#downloadReport')
     download.value.save_as(out/'rotation.pdf')
     text=subprocess.check_output(['pdftotext','-layout',out/'rotation.pdf','-']).decode()
-    assert 'ZM 2:1' in text and 'Player 8' in text and 'Player 10' not in text
+    assert 'Wpływ zawodnika na wynik' in text and 'Player 8' in text and 'Player 10' not in text
     click('#coachDialog form button:last-child')
     with page.expect_download() as download:
         click('#backup')
@@ -117,7 +118,8 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('header [data-lang]')
     page.wait_for_selector('html[lang=en] #wheel')
     click('#openCoachReport')
-    expect(rows).to_have_count(9)
+    expect(rows).to_have_count(8)
+    expect(rows.first).to_contain_text('Starting six')
     expect(bench).to_contain_text('SUB 2:1')
     click('#coachDialog form button:last-child')
     for width in [390,768,1024,1180]:
