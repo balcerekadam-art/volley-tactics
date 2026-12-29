@@ -121,10 +121,10 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 .log .event .thumb{width:72px;height:44px}
 
 #count{font-variant-numeric:tabular-nums}
-</style><link rel="stylesheet" href="home.css?v=81"><link rel="stylesheet" href="theme.css?v=80"><link rel="stylesheet" href="match.css?v=80"></head>
+</style><link rel="stylesheet" href="home.css?v=81"><link rel="stylesheet" href="theme.css?v=80"><link rel="stylesheet" href="match.css?v=82"></head>
 <body>
 <header>
- <div class="courtBrand"><img src="inkscout-mark.png" width="44" height="44" alt=""><div><h1>INK<span>SCOUT</span> <small>008.1</small></h1><small id="status">ZAPIS LOKALNY</small></div></div>
+ <div class="courtBrand"><img src="inkscout-mark.png" width="44" height="44" alt=""><div><h1>INK<span>SCOUT</span> <small>008.2</small></h1><small id="status">ZAPIS LOKALNY</small></div></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
 </header>
 <main>
@@ -496,7 +496,7 @@ $('recoverNotes').onclick=()=>{
 };
 function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
  applyReading(e,e.readPolicy||db.policy);
- if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'008.1'};
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'008.2'};
  deferSave();deferReport();}
 function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
 try{worker=new Worker('recogniser-0022.js?v=80');worker.onmessage=e=>{
@@ -693,7 +693,7 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'008.1',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'008.2',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
@@ -1157,7 +1157,7 @@ $('renameTeam').onsubmit=event=>{
 };
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0081');
+  const ready=await caches.has('volley-tactics-ink-0082');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }

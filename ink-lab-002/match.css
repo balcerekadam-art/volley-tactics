@@ -48,7 +48,6 @@ main>.panel{background:#161619;border-color:#303036}
 #court .zone:nth-child(3n+2){border-inline:1.5px dashed #ffffffab}
 #court .zone:nth-child(n+4):nth-child(-n+6){border-top:3px solid white}
 #court .zone:nth-child(n+7):nth-child(-n+9){border-bottom:3px solid white}
-#court .zone:after{content:attr(data-zone);position:absolute;bottom:2px;right:9px;color:#7624002b;font-size:clamp(30px,5vh,50px);font-weight:850;font-style:italic;line-height:1;pointer-events:none}
 #court .zone-label{color:#57260f;opacity:.89;text-transform:uppercase;letter-spacing:.06em;font-weight:750;top:7px;pointer-events:none}
 #court .zone canvas{z-index:2}
 #court .zone.our:nth-child(-n+9) .zone-label{top:12px}
