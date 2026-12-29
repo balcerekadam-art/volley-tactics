@@ -1,1 +1,33 @@
-const CACHE='volley-tactics-040';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('volley-tactics-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok&&e.request.mode==='navigate'){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put('./index.html',copy)));}return r;}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))));});
+const CACHE = 'volley-tactics-ink-0062';
+const assets = [
+  ...['theme.css','language.js','profile.js','rotation.js','report.js','help.js',
+      'pdf/pdfmake.min.js','pdf/vfs_fonts.js'].map(name=>'./ink-lab-002/'+name),
+  './ink-lab-002/home.css', './ink-lab-002/home.js', './ink-lab-002/volleyball.webp',
+  './ink-lab-002/millirec/cnn-web.js',
+  './ink-lab-002/millirec/cnn-web.wasm',
+  './ink-lab-002/millirec/core.js',
+  './ink-lab-002/millirec/options/all.json',
+  './ink-lab-002/millirec/options/all/all-base.head.bin',
+  './ink-lab-002/millirec/options/all/all-base.q4.bin',
+  './ink-lab-002/millirec/options/all/all-tiny.bin',
+  './ink-lab-002/millirec/options/all/all-tiny.head.bin',
+  './ink-lab-002/millirec/options/digits.json',
+  './ink-lab-002/millirec/options/digits/digits-base.head.bin',
+  './ink-lab-002/millirec/options/digits/digits-base.q4.bin',
+  './ink-lab-002/millirec/options/digits/digits-tiny.bin',
+  './ink-lab-002/millirec/options/digits/digits-tiny.head.bin',
+  './ink-lab-002/read-code.js?v=9',
+'./', './index.html', './classic.html', './ink-lab-002/', './ink-lab-002/index.html',
+  './ink-lab-002/recogniser-0022.js?v=9', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+self.addEventListener('install', event => event.waitUntil(
+  caches.open(CACHE).then(cache => cache.addAll(assets)).then(() => self.skipWaiting())
+));
+self.addEventListener('activate', event => event.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('volley-tactics-') && key !== CACHE)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim())
+));
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(request).catch(() => caches.match(request)));
+});

@@ -1,0 +1,15 @@
+{
+  "classes": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  "stages": [
+    {
+      "model": "options/all/all-tiny.bin",
+      "head": "options/all/all-tiny.head.bin",
+      "theta": 2.155
+    },
+    {
+      "model": "options/all/all-base.q4.bin",
+      "head": "options/all/all-base.head.bin"
+    }
+  ],
+  "kernel": "cnn-web.js"
+}

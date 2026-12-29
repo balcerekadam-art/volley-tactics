@@ -1,10 +1,20 @@
+# Ink Scout 004.2
+
+Uruchom aplikację przez HTTP lub HTTPS z katalogu głównego. Pierwsze otwarcie prowadzi do formularza meczu. Wpisz nazwę przeciwnika, datę i numery własnej kadry. Kadra rywala jest opcjonalna. Przycisk **Mecze** otwiera listę i formularz kolejnego meczu. Własne numery są wstępnie wypełnione.
+
+Każdy mecz ma osobny wynik, sety, kadry i notatki. Profil pisma jest wspólny dla meczów w tej przeglądarce. Eksport JSON obejmuje bieżący mecz i profil. Automatyczna akceptacja przy wysokiej zgodności jest domyślnie aktywna w nowych meczach. Wymaga kadry danej strony. Kody z modelu są zatwierdzane przy zgodnych odczytach. Ustawienie można zmienić w Ustawieniach.
+
+[Instrukcja zapisu](ink-lab-002/README.md) · [Wersja klasyczna](classic.html)
+
+## Dokumentacja wersji klasycznej
+
 # VOLLEY:TACTICS · PROTOTYPE 0.1
 
 Pierwszy prototyp aplikacji dla trenera siatkówki. Interfejs po polsku, duże przyciski, układ poziomy. Urządzenie docelowe: iPad Air 5. Bez bibliotek zewnętrznych i bez serwera danych.
 
 ## Uruchomienie
 
-**Komputer:** otwórz `index.html` w przeglądarce. Aplikacja jest samodzielna (CSS i JavaScript w jednym pliku). Jeśli przeglądarka blokuje zapis lokalny dla plików, użyj serwera HTTP lub GitHub Pages.
+**Komputer:** otwórz `classic.html` w przeglądarce. Aplikacja jest samodzielna (CSS i JavaScript w jednym pliku). Jeśli przeglądarka blokuje zapis lokalny dla plików, użyj serwera HTTP lub GitHub Pages.
 
 **iPad:** opublikuj pliki w repozytorium GitHub Pages, otwórz adres HTTPS w Safari, wybierz Udostępnij → Dodaj do ekranu początkowego. Po pierwszym pełnym załadowaniu przez internet aplikacja powinna korzystać z pamięci offline; koniecznie sprawdź to w trybie samolotowym przed meczem. Nie zakładaj, że otwarcie HTML przez aplikację Pliki uruchomi JavaScript.
 
@@ -23,10 +33,10 @@ Utwórz puste repozytorium `volley-tactics`. Wgraj zawartość tego katalogu (ni
 
 ## Pliki i testy
 
-- `index.html`: gotowa aplikacja.
+- `classic.html`: gotowa aplikacja.
 - `src/engine.js`: reguły meczu, zapis i obliczenia statystyczne.
 - `src/app.js`: interfejs i eksport; `src/style.css`: wygląd.
-- `build.py`: generuje samodzielny index.html z plików źródłowych (`python build.py`).
+- `build.py`: generuje samodzielny classic.html z plików źródłowych (`python build.py`).
 - `manifest.webmanifest`, `sw.js`, ikony: instalacja i mechanizm offline (HTTPS).
 - `PROJECT_BIBLE.md`: uzgodnione wymagania i ograniczenia prototypu.
 - `STATISTICAL_ENGINE.md`: robocze definicje ocen.

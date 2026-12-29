@@ -1,0 +1,98 @@
+:root{accent-color:#d41730}
+button{cursor:pointer}
+button:disabled{opacity:.55}
+:focus-visible{outline:2px solid #ff6474;outline-offset:3px}
+.tools{display:flex;gap:6px;align-items:center}
+[data-lang]{font-size:14px;letter-spacing:.04em}
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:url(volleyball.webp) right 9% center/auto 89% no-repeat}
+.hero:after,.wordmark i{filter:url(#teamColors)}
+.shell .tabs button[aria-current=page]{background:#40131a;color:white}
+.shell .wordmark span,.hero span{color:#ff334b}
+#teamForm .toolbar{margin:18px 0 10px}
+#teamForm .primary{margin:0}
+#teamForm .muted{font-size:14px}
+.shell nav{flex-wrap:wrap}
+#teamForm [hidden],#matchForm [hidden],[hidden]{display:none!important}
+#rotationDialog,#helpDialog{width:min(560px,95vw);max-height:90dvh;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:white;padding:22px}
+#rotationDialog::backdrop,#helpDialog::backdrop{background:#000b}
+#helpDialog{width:min(700px,94vw);line-height:1.55}
+#helpDialog form{position:sticky;top:-22px;background:var(--panel);padding:10px 0;justify-content:space-between}
+#helpDialog h3{margin:18px 0 3px;color:#ff6e7d;font-size:16px}
+#helpContent p,#rotationHint,.rotationFields p{color:#dddde2;font-size:14px}
+.rotation{border:1px solid #44444a;border-radius:12px;padding:12px 16px}
+#liveRotation{margin:15px 0}
+.track{display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer;min-height:32px}
+.track input{width:21px;height:21px}
+.rotationFields{max-width:560px;margin:12px auto}
+.rotationFields select{font:inherit;border:1px solid #56565c;border-radius:7px;min-height:42px;padding:5px;color:white;background:#111114;max-width:100%}
+.six{border-top:4px solid #e11933;background:#28282b;padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;border-radius:6px}
+.six label{font-size:13px;font-weight:650;color:#d4d4d8}
+.six select{display:block;width:100%;margin-top:5px;font-size:16px}
+.rotation .toolbar{margin-bottom:10px}
+#rotationError{color:#ff9ba7}
+#rotationButton{color:white;border-color:#cc2538;background:#30191e}
+.header-actions button,.scoreboard button{font-size:14px;padding:6px 10px}
+.ourpoint{background:#cc142c;max-width:160px;overflow-wrap:anywhere;border-color:transparent}
+.opppoint{background:white;color:#131315;border-color:transparent}
+.scoreboard .score{color:white;font-weight:800;font-variant-numeric:tabular-nums}
+#fixture{font-size:14px}
+#codes div{flex-wrap:wrap}
+#codes span{min-width:100%;font-size:12px;color:var(--muted)}
+#quick button{margin:1px}
+.log article.provisional{border-left-color:#dadade}
+.log article.pending{border-left-color:#ff455d}
+#count{font-size:13px}
+#coachDialog .toolbar{position:sticky;top:-18px;z-index:2;background:var(--panel);padding:8px 0}
+#coachReport h3{font-size:17px}
+#coachReport td,#coachReport th{overflow-wrap:anywhere}
+#coachReport th{background:#29292d}
+#coachReport h3,#coachReport td:first-child{overflow-wrap:anywhere}
+#coachReport small{line-height:1.5}
+@media(min-width:761px) and (max-width:1210px){
+ body>header{flex-wrap:wrap;padding:9px 14px}
+ .header-actions{gap:4px}
+ .header-actions button,.scoreboard button{padding:5px 8px;font-size:13px}
+ .scoreboard,.score-actions,.score-controls{gap:5px}
+ .panel{padding:10px}
+ main{padding:0 10px 10px;gap:10px}
+ #fixture{max-width:23%}
+ #modeHint{font-size:12px}
+ .court{height:clamp(360px,52vh,600px)}
+}
+@media(max-width:850px){
+ .shell nav{gap:6px}
+ .tabs{gap:0}
+ .shell nav button:not(.wordmark){padding:6px 10px;font-size:14px}
+}
+@media(max-width:720px){
+ .hero:after{background-size:35% auto;background-position:right 4% top 12px}
+ .shell .wordmark{font-size:17px}
+ .wordmark i{margin-right:4px;width:30px}
+ .tabs{order:3;flex:1}
+ .shell .tabs button{padding:6px}
+ #closeMatches{order:4}
+ #fixture{font-size:12px}
+ #coachReport .tablescroll table{min-width:460px}
+ .six{padding:8px;gap:5px}
+ #rotationDialog,#helpDialog{padding:14px}
+ .zone-label{font-size:9px;left:4px}
+}
+@media print{
+ #coachReport th{background:transparent}
+ #coachReport table{min-width:0!important}
+ #coachReport table,#coachReport p{font-size:11px}
+ #coachReport h3{font-size:15px}
+ #coachReport .tablescroll{break-inside:avoid}
+}
+#profileSettings{margin:20px 0 8px}
+#profileSettings summary{cursor:pointer;padding:8px 0;font-weight:650}
+#profileSettings .toolbar{gap:14px;align-items:end}
+#profileSettings label{font-size:14px}
+#profileSettings select{display:block;margin-top:6px}
+#profileSettings input[type=checkbox]{display:block;width:24px;height:24px;margin:12px auto}
+#profileSettings [hidden]{display:none}
+@media print{
+ #coachReport td,#coachReport th{padding:3px 4px}
+ #coachReport .tablescroll:has(table tr:nth-child(16)){break-inside:auto}
+}

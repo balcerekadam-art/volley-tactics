@@ -1,0 +1,38 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox','--no-proxy-server'])
+ p=b.new_page()
+ p.on('pageerror',lambda e: print(e))
+ p.goto('http://localhost:3000/')
+ p.wait_for_function('navigator.serviceWorker.controller!==null')
+ p.context.set_offline(True)
+ p.reload()
+ results=p.evaluate("""async()=>{
+ const input={
+ '1':[[[0,25],[15,10],[14,80]]],
+ '0':[[[20,10],[9,11],[2,24],[0,58],[7,73],[16,80],[28,76],[36,63],[38,24],[33,14],[19,10]]],
+ 'S':[[[38,18],[29,11],[14,10],[3,18],[2,29],[12,39],[28,46],[37,55],[36,67],[25,77],[11,77],[1,69]]],
+ '+':[[[0,43],[40,43]],[[20,23],[20,66]]],
+ '=':[[[0,38],[40,38]],[[0,54],[40,54]]],
+ '-':[[[0,43],[40,43]]]
+ };
+ const test=new Worker('recogniser-0022.js?v=9');
+ const outputs=[];
+ for(const code of ['1+S','10=S','10-S','10S+','1S=','1+','10=','10+S']){
+  let x=8;
+  const strokes=[...code].flatMap(c=>{
+   const lines=input[c].map(line=>line.map(([a,b])=>[(a+x)/220,b/100]));
+   x+=c==='1'?27:49;
+   return lines;
+  });
+  const result=await new Promise(resolve=>{
+   test.onmessage=e=>{if(e.data.id)resolve(e.data.result)};
+   test.postMessage({id:1,job:1,strokes,aspect:2.2,roster:['1','10','13','9','6'],templates:{}});
+  });
+  outputs.push([code,result?.method,result?.code,result?.auto]);
+ }
+ return outputs
+}""")
+ for expected,method,actual,auto in results:
+  assert expected==actual and method=='millirec' and auto,(expected,method,actual,auto)
+ print('Offline simulated strokes passed',len(results))

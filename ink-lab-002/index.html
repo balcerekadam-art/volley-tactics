@@ -1,15 +1,279 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>VOLLEY:TACTICS | INK SCOUT LAB 002.2</title><style>
-:root{color-scheme:dark;--bg:#0b1528;--panel:#16243b;--gold:#f3cb73;--line:#364c70;--muted:#bbc9dd}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,sans-serif}header{padding:10px 14px;border-top:4px solid #a52c3b;display:flex;justify-content:space-between;align-items:center;gap:8px}h1,h2,p{margin:0}h1{font-size:17px;color:var(--gold)}small,.muted,.meta{color:var(--muted);font-size:12px}button,input{font:inherit}button{background:#263d63;color:#fff;border:1px solid #52678b;border-radius:7px;min-height:44px;padding:5px 12px;font-weight:650;touch-action:manipulation}button:active{background:#456499}a{color:var(--gold)}main{padding:8px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:8px}.panel{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.score{font-weight:800;font-size:29px;font-variant-numeric:tabular-nums;color:var(--gold)}.ourpoint{background:#226b50}.danger,.opppoint{background:#a52c3b}.court{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(90px,1fr));height:clamp(380px,62vh,650px);background:#f4efdf;border:2px solid #233b63;color:#233b63;touch-action:none;user-select:none;-webkit-user-select:none}.zone{position:relative;border:1px solid #99978c;overflow:hidden;touch-action:none}.zone.our{background:#fffaf0}.zone.opp{background:#e8e5d9}.zone.net{border-bottom:5px solid #142b4e}.zone-label{position:absolute;left:6px;top:3px;font-size:10px;opacity:.65;font-weight:700;pointer-events:none}.zone canvas{ -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:absolute;inset:0}.zone-label{z-index:1}.settings select{background:#263d63;color:white;border:1px solid #52678b;border-radius:4px;padding:4px}.settings{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:6px 0}.settings label{display:flex;align-items:center;gap:4px}.settings input{width:20px;height:20px}.report{display:flex;flex-direction:column;gap:8px}.log{max-height:58vh;overflow:auto;display:grid;gap:6px}.log article{background:#0b1528;border:1px solid var(--line);padding:7px;border-radius:6px}.log article.pending{border-left:4px solid var(--gold)}.log article.done{border-left:4px solid #5cc69d}.event{display:flex;align-items:center;gap:8px;margin:5px 0}.event b,.event small{display:block}.thumb{width:90px;height:56px;background:#fffaf0;border-radius:3px;flex:none}.edit{display:flex;gap:4px}.edit input{background:#101f39;color:white;border:1px solid #52678b;border-radius:5px;padding:5px;width:100%;min-width:0}.edit button{font-size:11px;padding:4px 7px;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:5px;border-bottom:1px solid var(--line)}.help{line-height:1.55;font-size:12px;margin-top:8px}details{margin-top:8px}@media(max-width:720px){main{grid-template-columns:1fr}.court{height:55vh}.log{max-height:45vh}} 
-.tablescroll{overflow:auto}.tablescroll table{min-width:440px}.settings label input:not([type=checkbox]){width:125px;background:#101f39;color:white;border:1px solid #52678b;padding:6px;border-radius:4px}.training-map{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}.training-map div{padding:10px;background:#263d63;text-align:center;border-radius:5px}.report{min-width:0} .learnpanel{padding:9px;margin:6px 0;border:1px solid #e1ba68;border-radius:8px;background:#1a304c}.learnpanel[hidden],#codeLabel[hidden]{display:none!important}.learnpanel p{font-size:12px;margin:6px 0}.learnpanel strong{color:var(--gold)}.learnpanel .toolbar{margin:5px 0}.learnpanel #learnProgress{font-size:12px;color:#cbd8ea;overflow-wrap:anywhere}.suggestions{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.suggestions button{min-height:36px;font-size:12px}.edit{flex-wrap:wrap}.edit input{flex:1;min-width:80px}.edit button{min-height:40px} .library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}.sample-card{background:#101f39;padding:6px;border:1px solid #52678b;border-radius:6px}.sample-card svg{display:block;width:100%;height:68px;background:#fffaf0;border-radius:3px}.sample-card button{min-height:36px;font-size:12px;width:100%;margin-top:5px}.sample-card b{color:var(--gold)}#auditResult{font-size:12px;line-height:1.55}.audit-table{max-height:200px;overflow:auto}.recognition-info{font-size:11px;color:#cbd8ea;margin:3px 0} </style></head><body><header><div><h1>VOLLEY:TACTICS · INK SCOUT LAB 002.2</h1><small id="status">ZAPIS LOKALNY</small></div><a href="../ink-lab/">LAB 001.2</a><a href="../">Powrót do aplikacji</a></header><main><section class="panel"><div class="toolbar"><button class="ourpoint" data-point="0">NASI +1</button><div class="score" id="score">0 : 0</div><button class="opppoint" data-point="1">RYWAL +1</button><button id="undoPoint">Cofnij punkt</button><small id="set"></small><button id="nextSet">Nowy set</button></div><div class="court" id="court"></div><div class="settings"><label><input type="checkbox" id="penOnly" checked> Tylko rysik</label><label>Wejście <select id="inputMode"><option value="pointer">A · Pointer</option><option value="touch" selected>B · iPad Touch</option></select></label><label><input type="checkbox" id="auto"> Automatycznie przy wysokiej zgodności</label><label>Przerwa przed przeniesieniem <select id="inkDelay"><option value="1500">1,5 s</option><option value="2500" selected>2,5 s</option><option value="4000">4 s</option><option value="0">Ręcznie</option></select></label><small id="templates"></small></div><div class="toolbar"><label>Tryb <select id="training"><option value="">Mecz · zapis kodów</option><option value="@code">NAUKA · cały kod</option></select></label><button id="flush">Przenieś notatki teraz</button><button id="export">Eksport JSON</button></div><div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="13+"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div><details id="libraryPanel"><summary>INK PROFILE · biblioteka wzorców i test jakości</summary><p class="help">Sprawdź, czy etykieta odpowiada kształtowi pisma. Usuń tylko błędne wzorce; notatki i statystyki pozostają bez zmian. Test porównuje każdy wzorzec z pozostałymi, nie z samym sobą.</p><div class="toolbar"><label>Wzorce <select id="libraryFilter"><option value="">Wszystkie</option><option value="@glyph">Znaki</option><option value="@code">Kody</option></select></label><button id="audit">TEST JAKOŚCI</button></div><div id="auditResult" aria-live="polite"></div><div id="libraryGrid" class="library-grid"></div><button id="libraryMore">Pokaż więcej próbek</button></details><div class="settings"><label>Numery nasi <input id="rosterOur" placeholder="4,7,9,13,15"></label><label>Numery rywal <input id="rosterOpp" placeholder="1,2,3"></label><button id="rosterSave">Zapisz numery</button></div><p class="help">Kod: 13+ / 13A+, 13-set, 9R!, 9ov, 10S!, 15D+, 12,8B=. W trybie NAUKA wybierz pojedynczy znak lub cały kod (np. 13+). Napisz jedną próbkę i kliknij ZAPISZ PRÓBKĘ. Licznik pokaże zapisane wzorce. W meczu popraw odczyt i wybierz Zapisz i ucz, aby dodać przykład całego kodu. Automatyczny zapis domyślnie wyłączony. Jeśli kilka kodów zlało się w jedną notatkę, rozdziel je średnikiem w raporcie (wspólna strefa i kontekst). Wynik ręczny.</p><details><summary>Ustawienia / ograniczenia</summary><p class="help">Laboratorium działa na odrębnej bazie, bez integracji z głównymi statystykami i bez wysyłania pisma do AI. Rozpoznawanie porównuje całe kody i osobne znaki, a następnie sprawdza gramatykę kodu. Nie jest ogólnym OCR; nowe lub połączone znaki mogą wymagać korekty. Zachowuje strefę pisma, nie rozpoznaje strzałek. Wzorce powstają w trybie kalibracji lub przez świadome Zapisz i ucz w raporcie. Zwykła korekta nie uczy programu. Zmiana punktu przenosi rozpoczęte notatki przed zmianą wyniku.</p><button id="resetLearning">Wyczyść wyuczone wzorce</button> <a href="../ink-lab/pen-test.html">TEST RYSIKA · bez bazy i rozpoznawania</a><p class="help" id="diagnostic"></p><button id="diagExport">Eksport diagnostyki wejścia</button></details></section><section class="panel report"><h2>LIVE · RAPORT</h2><small id="count"></small><div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Nasi</option><option value="opp">Rywal</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label><label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label></div><div class="log" id="log"></div><div class="toolbar"><button id="older">Starsze notatki</button><button id="retry">Rozpoznaj ponownie</button><button id="csv">CSV zdarzeń</button></div><details open><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>ov</th><th>pkt</th><th>bł. A/S</th><th>-set</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Indywidualne</summary><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>ov</th><th>pkt</th><th>bł. A/S</th><th>-set</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details><small>Statystyki wyłącznie zaakceptowanych zapisów. Niepełna próba; wynik niezależny. Minus przy R/D/B nie oznacza automatycznie straty punktu.</small></section></main><script>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="theme-color" content="#09090b"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png"><title>Ink Scout · Volley:Tactics</title><link rel="manifest" href="../manifest.webmanifest"><style>
+:root{color-scheme:dark;--bg:#09090b;--panel:#18181b;--accent:#ff5463;--line:#37373b;--muted:#c4c4ca}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,sans-serif}header{padding:10px 14px;border-top:4px solid #c6142c;display:flex;justify-content:space-between;align-items:center;gap:8px}h1,h2,p{margin:0}h1{font-size:17px;color:var(--accent)}small,.muted,.meta{color:var(--muted);font-size:12px}button,input{font:inherit}button{background:#262629;color:#fff;border:1px solid #48484e;border-radius:7px;min-height:44px;padding:5px 12px;font-weight:650;touch-action:manipulation}button:active{background:#48484e}a{color:var(--accent)}main{padding:8px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(270px,1fr);gap:8px}.panel{padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.score{font-weight:800;font-size:29px;font-variant-numeric:tabular-nums;color:var(--accent)}.ourpoint{background:#c6142c}.danger,.opppoint{background:#c6142c}.court{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(90px,1fr));height:clamp(380px,62vh,650px);background:#ffffff;border:2px solid #252528;color:#252528;touch-action:none;user-select:none;-webkit-user-select:none}.zone{position:relative;border:1px solid #ababaf;overflow:hidden;touch-action:none}.zone.our{background:#ffffff}.zone.opp{background:#e7e7e9}.zone.net{border-bottom:5px solid #252528}.zone-label{position:absolute;left:6px;top:3px;font-size:10px;opacity:.65;font-weight:700;pointer-events:none}.zone canvas{ -webkit-user-drag:none; -webkit-tap-highlight-color:transparent; display:block;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:absolute;inset:0}.zone-label{z-index:1}.settings select{background:#262629;color:white;border:1px solid #48484e;border-radius:4px;padding:4px}.settings{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin:6px 0}.settings label{display:flex;align-items:center;gap:4px}.settings input{width:20px;height:20px}.report{display:flex;flex-direction:column;gap:8px}.log{max-height:58vh;overflow:auto;display:grid;gap:6px}.log article{background:#09090b;border:1px solid var(--line);padding:7px;border-radius:6px}.log article.pending{border-left:4px solid var(--accent)}.log article.done{border-left:4px solid #ababaf}.event{display:flex;align-items:center;gap:8px;margin:5px 0}.event b,.event small{display:block}.thumb{width:90px;height:56px;background:#ffffff;border-radius:3px;flex:none}.edit{display:flex;gap:4px}.edit input{background:#111114;color:white;border:1px solid #48484e;border-radius:5px;padding:5px;width:100%;min-width:0}.edit button{font-size:11px;padding:4px 7px;white-space:nowrap}table{width:100%;border-collapse:collapse;font-size:11px}th,td{text-align:left;padding:5px;border-bottom:1px solid var(--line)}.help{line-height:1.55;font-size:12px;margin-top:8px}details{margin-top:8px}@media(max-width:720px){main{grid-template-columns:1fr}.court{height:55vh}.log{max-height:45vh}}
+.tablescroll{overflow:auto}.tablescroll table{min-width:440px}.settings label input:not([type=checkbox]){width:125px;background:#111114;color:white;border:1px solid #48484e;padding:6px;border-radius:4px}.training-map{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px 0}.training-map div{padding:10px;background:#262629;text-align:center;border-radius:5px}.report{min-width:0} .learnpanel{padding:9px;margin:6px 0;border:1px solid #ff5463;border-radius:8px;background:#18181b}.learnpanel[hidden],#codeLabel[hidden]{display:none!important}.learnpanel p{font-size:12px;margin:6px 0}.learnpanel strong{color:var(--accent)}.learnpanel .toolbar{margin:5px 0}.learnpanel #learnProgress{font-size:12px;color:#c4c4ca;overflow-wrap:anywhere}.suggestions{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.suggestions button{min-height:36px;font-size:12px}.edit{flex-wrap:wrap}.edit input{flex:1;min-width:80px}.edit button{min-height:40px} .library-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;margin:8px 0}.sample-card{background:#111114;padding:6px;border:1px solid #48484e;border-radius:6px}.sample-card svg{display:block;width:100%;height:68px;background:#ffffff;border-radius:3px}.sample-card button{min-height:36px;font-size:12px;width:100%;margin-top:5px}.sample-card b{color:var(--accent)}#auditResult{font-size:12px;line-height:1.55}.audit-table{max-height:200px;overflow:auto}.recognition-info{font-size:11px;color:#c4c4ca;margin:3px 0}
+.court{position:relative}
+.court #flightInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#directionLog{max-height:230px;overflow:auto}
+#directionLog label{display:block;margin:8px 0}
+#directionLog select{max-width:100%}
+ .credit{text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line);margin:24px auto 0;padding:16px 0}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:12px 0}
+.map-card{margin:0;text-align:center;break-inside:avoid;min-width:0}
+.map-card strong,.map-card small{display:block}
+.map-card small{font-size:12px;margin:4px 0}
+.map-card svg{display:block;width:min(100%,304px);margin:8px auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.map-card p{font-size:12px;margin:4px auto;max-width:330px}
+@media print{
+ #coachReport .map-start{break-before:page}
+ .credit{color:#333;margin:4px auto;padding:5px 0}
+ .map-card small,.map-card svg,.map-card p{margin:2px auto}
+ .map-grid{display:block;font-size:0}
+ .map-card{display:inline-block;vertical-align:top;width:50%;font-size:14px;padding:6px}
+ .map-card svg{max-width:51mm}
+}
+#coachDialog{width:min(920px,calc(100% - 24px));max-height:90vh;padding:18px;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px}
+#coachDialog::backdrop{background:#09090bbb}
+#coachDialog .toolbar{justify-content:flex-end}
+#coachReport h2{color:var(--accent);font-size:26px}
+#coachReport h3{margin:18px 0 6px}
+#coachReport .tablescroll table{min-width:0}
+#coachReport .coach-set{max-width:380px}
+#coachReport .training-map{max-width:520px}
+#coachReport .coach-metrics{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#coachReport .coach-metrics p{padding:10px;border:1px solid var(--line);border-radius:6px;flex:1 1 240px}
+@media print{
+ body:has(#coachDialog[open]) > :not(#coachDialog),#coachDialog .toolbar{display:none!important}
+ body:has(#coachDialog[open]){background:white;color:black}
+ #coachDialog[open]{position:static;width:auto;max-width:none;max-height:none;overflow:visible;margin:0;padding:0;border:0;background:white;color:black}
+ #coachDialog::backdrop{display:none}
+ #coachReport h2,#coachReport small,#coachReport .muted{color:black}
+ #coachReport .training-map div{background:white;border:1px solid #bbb}
+ #coachReport .tablescroll{overflow:visible}
+ #coachReport table th,#coachReport table td{border-color:#bbb}
+ #coachReport h3{break-after:avoid}
+ #coachReport tr,#coachReport .training-map{break-inside:avoid}
+}
+
+body{--panel:#18181b;--line:#37373b}
+body>header{max-width:1520px;margin:auto;padding:14px 20px;align-items:center}
+.brand{font-size:13px;font-weight:800;letter-spacing:.11em;color:var(--accent)}
+h1{font-size:24px;color:white}
+.header-actions,.score-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.primary{background:#cb142e;color:white;border-color:transparent}
+main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr)}
+.panel{padding:14px;border-radius:12px}
+.scoreboard{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.scoreboard .score{min-width:76px;text-align:center}
+.score-controls{display:flex;align-items:center;gap:8px}
+.court{height:clamp(370px,60vh,650px);border-radius:8px;overflow:hidden}
+.zone.our{background:#ffffff}.zone.opp{background:#e7e7e9}
+.zone-label{font-size:11px;top:8px;left:8px;letter-spacing:.04em}
+.court-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+.court-footer p,.court-footer small{display:block}
+.court-footer button{white-space:nowrap}
+.report h2{font-size:19px}
+.report .settings{margin:0}
+.report .log{max-height:58vh;align-content:start}
+.report .log article{padding:10px}
+.report .edit button{font-size:12px}
+.sampleExport{min-height:32px;margin-top:6px;font-size:12px;background:transparent}
+.configuration select,.report select{color:inherit;background:#262629;border:1px solid #48484e;border-radius:4px;padding:4px}
+#flightStatus:empty{display:none}
+.configuration{grid-column:1/-1}
+.configuration summary,.report summary{cursor:pointer;font-weight:650}
+.configuration .settings{align-items:center}
+.code-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:10px 0}
+.code-guide div{padding:8px 10px;background:#111114;border-radius:6px}
+.code-guide dt{font-weight:750;color:var(--accent)}
+.code-guide dd{margin:2px 0 0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);padding:0 8px 12px}.court{height:56vh}.court-footer{align-items:flex-start}.header-actions button{padding:5px 8px}.score-controls,.score-actions{gap:4px}body>header{padding:10px}}
+#quick button,#players button{margin:2px;padding:5px 9px}
+#quick input,.target{font:inherit;background:#111114;color:white;border:1px solid #48484e;border-radius:6px;padding:8px}
+#modeHint{font-size:13px;color:var(--muted)}
+#codes div{display:flex;align-items:center;gap:3px}
+#codes span{width:85px;font-size:13px}
+#selection,#flightStatus{color:var(--accent)}
+#quick{border-bottom:1px solid var(--line);padding-bottom:10px}
+#engineStatus:empty,.report .toolbar:has(#older[hidden]+#retry[hidden]){display:none}
+.court{height:clamp(360px,55vh,650px)}
+.target{font-size:13px;margin:5px 0}
+#fixture{max-width:36%;overflow-wrap:anywhere}
+#matchDialog{color:white;background:#18181b;width:min(760px,96vw);max-height:92dvh;border:1px solid var(--line);border-radius:16px;padding:24px}
+#matchDialog::backdrop{background:#09090bde}
+#matchForm,.matchFields,#matchList{display:grid;gap:14px}
+.matchFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.matchFields label{font-size:14px;color:#c4c4ca}
+.matchFields input{margin-top:7px;display:block;width:100%;min-width:0;background:#111114;color:white;padding:12px;border:1px solid #48484e;border-radius:8px}
+#matchList button{text-align:left;padding:12px;overflow-wrap:anywhere}
+#matchList small{display:block;margin-top:5px}
+#matchDialog h2{flex:1}
+#matchError{color:#ffb3af}
+#matchError:empty,#matchList:empty{display:none}
+@media(max-width:760px){.matchFields{grid-template-columns:1fr}body>header{flex-wrap:wrap}#fixture{max-width:100%}}
+#reviewDialog{background:var(--panel);color:white;width:min(92vw,840px);border:1px solid var(--line);border-radius:14px}
+#examples{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0;max-height:53vh;overflow:auto}
+#examples label{padding:8px;background:#09090b;border:2px solid transparent;border-radius:8px}
+#examples label:has(:checked){border-color:var(--accent)}
+#examples .thumb{width:100%;height:auto;aspect-ratio:2.15;display:block;margin-bottom:6px}
+#labelMany{padding:10px;font-size:18px}
+#teachMany:disabled{opacity:.5}
+#reviewError{color:#ffabb2}
+.log .sampleExport{border:0;min-height:28px;color:var(--muted)}
+#policy{font:inherit;background:#18181b;color:var(--accent);border:1px solid #48484e;border-radius:7px;min-height:44px;padding:5px}
+.log article.provisional{border-left:4px solid #ababaf}
+#count{display:flex;flex-wrap:wrap;gap:6px;color:#ffffff;font-size:14px}
+#count span{color:#ffabb2}
+.log .event small:last-child{color:#ffffff}
+.log article.pending .event small:last-child{color:#ffabb2}
+.log details{margin:0}
+.log summary{font-size:13px;color:var(--muted);padding:6px 0}
+.log article .event{margin:2px 0}
+.log .event .thumb{width:72px;height:44px}
+
+#count{font-variant-numeric:tabular-nums}
+</style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css"></head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+ <filter id="teamColors" color-interpolation-filters="sRGB">
+  <feColorMatrix type="matrix" values="1 0 0 0 0  -0.55 0.95 0.7 0 -0.10  -0.30 0.65 0.82 0 -0.17  0 0 0 1 0"/>
+ </filter>
+</svg>
+<header>
+ <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>006.0</small></h1><small id="status">ZAPIS LOKALNY</small></div>
+ <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
+</header>
+<main>
+ <section class="panel" aria-label="Boisko i wynik">
+  <div class="scoreboard">
+   <div class="score-controls"><button class="ourpoint" data-point="0">Drużyna +1</button><div class="score" id="score">0 : 0</div><button class="opppoint" data-point="1">Przeciwnik +1</button></div>
+   <div class="score-actions"><small id="set"></small><button id="rotationButton"></button><button id="undoPoint">Cofnij punkt</button><button id="nextSet">Nowy set</button></div>
+  </div>
+  <div class="toolbar" id="entryMode"><button class="primary" id="penMode">Pismo</button><button id="quickMode">Szybki zapis</button><select id="policy" aria-label="Tryb rozpoznawania">
+   <option value="match">Mecz</option><option value="safe">Bezpieczny</option>
+   <option value="manual">Ręczny</option><option value="train">Trening pisma</option>
+  </select><span id="modeHint">Kod w strefie · kreska przez siatkę</span></div>
+  <div class="court" id="court"></div>
+  <div class="court-footer"><div><small id="flightStatus" role="status"></small></div><button id="flush">Odczytaj teraz</button></div>
+  <div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="13+"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div>
+ </section>
+ <section class="panel report" aria-labelledby="liveTitle">
+  <section id="quick" hidden>
+   <div class="toolbar"><label>Numer <input type="text" inputmode="numeric" id="number" maxlength="3" size="3"></label><strong id="selection"></strong></div>
+   <div id="players"></div><div id="codes"></div>
+  </section>
+  <h2 id="liveTitle">Notatki · LIVE</h2><small id="count"></small><button id="recoverNotes" hidden>Włącz Mecz i przelicz pominięte</button><small id="autoInfo"></small><small id="engineStatus" role="status"></small>
+  <div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Drużyna</option><option value="opp">Przeciwnik</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label><label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label></div>
+  <div class="log" id="log"></div>
+  <div class="toolbar"><button id="older">Starsze notatki</button><button id="groupReview">Popraw kilka</button><button id="retry">Ponów odczyt</button></div>
+  <details><summary>Jakość odczytu</summary>
+   <div id="quality" class="help"></div>
+   <p class="help">Porównanie pierwszego odczytu z ręcznie sprawdzonym kodem. Dla starszych notatek używamy ostatniej zapisanej podpowiedzi. Filtry drużyny i seta działają także tutaj.</p>
+  </details>
+  <details><summary>Kody siatkarskie</summary>
+   <dl class="code-guide"></dl>
+  </details>
+  <details id="directionPanel"><summary>Kierunki · <span id="directionCount"></span></summary><div id="directionLog"></div><div id="directionMaps"></div></details><details><summary>Statystyki na żywo</summary><details><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Indywidualne</summary><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details><small>Statystyki obejmują również wpisy wstępne. Niepełna próba; wynik niezależny. Minus przy R/D/B nie oznacza automatycznie straty punktu.</small>
+ </details>
+ </section>
+ <details class="panel configuration" id="configuration"><summary>Ustawienia i kalibracja</summary>
+  <p class="help">Wprowadź numery meczowe, aby zawęzić podpowiedzi. Jeśli kod się nie odczyta, wpisz go w notatce i zapisz. Program zapamięta poprawiony pojedynczy kod jako wzorzec Twojego pisma.</p>
+  <div class="settings"><label>Numery drużyny <input id="rosterOur" placeholder="4,7,9,13,15"></label><label>Numery przeciwnika <input id="rosterOpp" placeholder="1,2,3"></label><button id="rosterSave">Zapisz numery</button></div><div class="settings"><label><input type="checkbox" id="penOnly" checked> Tylko rysik</label><label>Wejście <select id="inputMode"><option value="pointer">A · Pointer</option><option value="touch" selected>B · iPad Touch</option></select></label><label>Przerwa przed przeniesieniem <select id="inkDelay"><option value="1500">1,5 s</option><option value="2500" selected>2,5 s</option><option value="4000">4 s</option><option value="0">Ręcznie</option></select></label><small id="offlineState"></small><small id="templates"></small></div><div class="toolbar"><label>Kalibracja <select id="training"><option value="">Mecz · zapis kodów</option><option value="@code">NAUKA · cały kod</option></select></label></div><details id="libraryPanel"><summary>INK PROFILE · biblioteka wzorców i test jakości</summary><p class="help">Sprawdź, czy etykieta odpowiada kształtowi pisma. Usuń tylko błędne wzorce; notatki i statystyki pozostają bez zmian. Test porównuje każdy wzorzec z pozostałymi, nie z samym sobą.</p><div class="toolbar"><label>Wzorce <select id="libraryFilter"><option value="">Wszystkie</option><option value="@glyph">Znaki</option><option value="@code">Kody</option></select></label><button id="audit">TEST JAKOŚCI</button></div><div id="auditResult" aria-live="polite"></div><div id="libraryGrid" class="library-grid"></div><button id="libraryMore">Pokaż więcej próbek</button></details>
+  <div class="toolbar"><button id="export">Eksport JSON</button><button id="csv">CSV zdarzeń</button><a href="../classic.html">Volley:Tactics Classic</a></div>
+  <details><summary>Diagnostyka rysika</summary><p class="help" id="diagnostic"></p><button id="diagExport">Eksport diagnostyki wejścia</button> <a href="../ink-lab/pen-test.html">Test rysika</a> <button id="resetLearning">Wyczyść wyuczone wzorce</button></details>
+ </details>
+</main>
+<footer class="credit" lang="en">designed by Adam Balcerek</footer>
+<dialog id="reviewDialog" aria-label="Popraw kilka notatek">
+ <div class="toolbar"><h2>Popraw kilka</h2><button id="closeReview">Zamknij</button></div>
+ <p>Zaznacz tylko zapisy tego samego kodu. Każdy zachowa swoją strefę, kierunek i wynik.</p>
+ <div id="examples"></div>
+ <form id="correctMany" class="toolbar">
+ <input id="labelMany" aria-label="Wspólny kod" required placeholder="np. 13+" size="8">
+ <button class="primary" id="teachMany" disabled>Zapisz i ucz</button>
+ </form>
+ <p id="reviewError" role="alert"></p>
+</dialog>
+<dialog id="matchDialog" aria-label="Ink Scout">
+ <div class="shell" tabindex="-1" autofocus>
+  <nav>
+   <button class="wordmark" data-page="home"><i></i>INK<span>SCOUT</span></button>
+   <div class="tabs">
+    <button data-page="home">Start</button>
+    <button data-page="team">Drużyna</button>
+    <button data-page="archive">Mecze</button>
+   </div>
+   <div class="tools"><button data-help>Pomoc</button><button data-lang></button></div><button id="closeMatches">Wróć do gry →</button>
+  </nav>
+  <div id="homePage">
+   <section class="hero">
+    <div class="eyebrow">VOLLEY:TACTICS</div>
+    <h2>Ink Scout<span>.</span></h2>
+    <p id="subtitle"></p>
+    <div class="actions">
+     <button class="primary" data-page="new">＋ Nowy mecz</button>
+     <button id="resume">Wznów grę →</button>
+    </div>
+   </section>
+   <div class="shortcuts">
+    <button data-page="team"><span class="symbol">#</span><span>Moja drużyna<small id="teamInfo"></small></span><b>→</b></button>
+    <button id="openFile"><span class="symbol">↑</span><span>Otwórz z pliku<small>Wczytaj kopię meczu JSON</small></span><b>→</b></button>
+   </div>
+  </div>
+  <section id="teamPage" hidden>
+   <div class="heading"><h2>Moja drużyna</h2><button id="addPlayer">＋ Dodaj zawodnika</button></div>
+   <form id="teamForm">
+    <label>Nazwa drużyny<input id="clubName" maxlength="60" placeholder="Drużyna"></label>
+    <div class="playerRow labels"><span>Numer</span><span>Imię i nazwisko</span><span>Pozycja</span></div>
+    <div id="playerList"></div>
+    <details id="profileSettings"><summary>Ustawienia profilu</summary><div class="toolbar"></div></details>
+    <div class="toolbar"><button class="primary">Zapisz drużynę</button>
+    <button id="exportProfile">Zapisz i pobierz profil ↓</button><button type="button" id="importProfile">Wczytaj profil ↑</button></div>
+    <p class="muted">Profil zawiera kadrę, pozycje, ustawienia i wzorce pisma. Mecze zapisuj osobno.</p>
+    <input type="file" id="profileFile" accept=".json,application/json" hidden>
+   </form>
+  </section>
+  <section id="newPage" hidden>
+   <div class="heading"><h2>Nowy mecz</h2><button data-page="team">Edytuj drużynę</button></div>
+ <form id="matchForm">
+  <div class="matchFields">
+   <label>Nasza drużyna<input id="teamName" maxlength="60" placeholder="Drużyna"></label>
+   <label>Przeciwnik *<input id="opponent" required maxlength="60" placeholder="Nazwa zespołu"></label>
+   <label>Nasza kadra · numery *<input id="homeNumbers" required placeholder="4, 7, 9, 13, 15"></label>
+   <label>Kadra przeciwnika · opcjonalnie<input id="awayNumbers" placeholder="2, 6, 10"></label>
+   <label>Data meczu *<input id="matchDate" type="date" required></label>
+  </div>
+  <div id="lineup"></div><section id="initialRotation" class="rotation"></section>
+  <div class="toolbar"><button class="primary">Rozpocznij mecz</button><small>* wymagane · numery oddziel przecinkiem lub spacją</small></div>
+ </form>
+ </section>
+  <section id="archivePage">
+   <div class="heading"><h2 id="historyTitle">Ostatnie mecze</h2><button id="historyAction">Wszystkie →</button></div>
+   <div id="matchList"></div>
+   <details id="trash" hidden><summary id="trashTitle">Kosz</summary><div id="trashList"></div></details>
+  </section>
+  <p class="fileHint muted" id="fileHint">Zapisz plik ↓ → Zachowaj w Plikach → wybierz iCloud Drive lub inny dysk. Import JSON tworzy osobną kopię meczu.</p>
+  <p role="alert" id="matchError"></p>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+<footer class="credit" lang="en">designed by Adam Balcerek</footer>
+ </div>
+</dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+ <form method="dialog" class="toolbar"><h2 id="helpTitle">Pomoc</h2><button>Zamknij</button></form>
+ <div id="helpContent"></div>
+</dialog>
+<dialog id="rotationDialog" aria-labelledby="rotationTitle">
+ <h2 id="rotationTitle"></h2><p id="rotationHint"></p>
+ <section id="liveRotation" class="rotation"></section><p id="rotationError" role="alert"></p>
+ <div class="toolbar"><button id="rotationSave" class="primary"></button><button id="rotationCancel">Anuluj</button></div>
+</dialog>
+<dialog id="coachDialog" aria-labelledby="coachTitle">
+ <form method="dialog" class="toolbar">
+  <button type="button" class="primary" id="downloadReport">Pobierz PDF</button><button type="button" id="printCoachReport">Drukuj</button>
+  <button>Zamknij</button>
+ </form>
+ <section id="coachReport"></section>
+<footer class="credit" lang="en">designed by Adam Balcerek</footer>
+</dialog>
+<script src="language.js"></script><script>
 const Ink=(()=>{
-const skills={A:'Atak',B:'Blok',D:'Obrona',R:'Przyjęcie',S:'Zagrywka'};
-const alphabet='0123456789ABDRSOVET+-,=!';
+const skills={A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
+const alphabet='0123456789ABDRSVET+-,=!';
 const norm=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
 function parse(raw){
- const s=norm(raw);let m=s.match(/^(\d{1,3})(?:A)?-(?:SET|S)$/);
+ const s=norm(raw);let m=s.match(/^(\d{1,3})A?([+=-])S(?:ET)?$/);
  const single=(n,skill,grade,poorSet=false)=>({number:String(Number(n)),members:[String(Number(n))],credit:String(Number(n)),skill,grade,poorSet});
- if(m)return single(m[1],'A','-',true);
- m=s.match(/^(\d{1,3})(?:R)?OV$/);if(m)return single(m[1],'R','ov');
+ if(m)return single(m[1],'A',m[2],true);
+ m=s.match(/^(\d{1,3})(?:R)?V$/);if(m)return single(m[1],'R','ov');
  m=s.match(/^(\d{1,3}(?:,\d{1,3}){1,2})B([+=-])$/);
  if(m){const members=m[1].split(',').map(n=>String(Number(n)));if(new Set(members).size!==members.length)return null;return {number:null,members,credit:null,skill:'B',grade:m[2],poorSet:false};}
  m=s.match(/^(\d{1,3})([ABDRS])?([+\-=!])$/);if(!m)return null;
@@ -43,10 +307,10 @@ function recogniseGlyphs(strokes,templates,roster=[]){
  const valid=beam.map(x=>({...x,parsed:parse(x.code)})).filter(x=>x.parsed&&(!roster.length||x.parsed.members.every(n=>roster.includes(n))));
  if(!valid.length)return null;const a=valid[0],margin=valid[1]?(valid[1].d-a.d)/gs.length:1;
  // Only auto if every glyph is strong, roster is explicitly set, and entire alphabet calibrated.
- const complete=[...'0123456789ABDRSOVET+-,=!'].every(c=>(templates[c]?.length||0)>=2);
+ const complete=[...'0123456789ABDRSVET+-,=!'].every(c=>(templates[c]?.length||0)>=2);
  return {code:a.code,d:a.d/gs.length,margin,auto:complete&&roster.length>0&&!a.weak&&margin>.04&&a.d/gs.length<.16,glyphs:gs.length};
 }
-function flatten(entries){const out=[],seen=new Set();for(const e of entries){if(e.state==='deleted'||!['auto','verified'].includes(e.state))continue;const batch=parseBatch(e.code);if(!batch)continue;for(let i=0;i<batch.length;i++){const id=e.id+':'+i;if(seen.has(id))continue;seen.add(id);const p=batch[i].parsed;const credit=e.credits?.[i];if(p.skill==='B'&&p.members.length>1&&p.members.includes(credit))p.credit=credit;out.push({...p,id,source:e.id,code:batch[i].code,side:e.side,zone:e.zone,set:e.set,score:e.score,time:e.time});}}return out;}
+function flatten(entries){const out=[],seen=new Set();const destinations=new Map(entries.filter(e=>e.state==='direction'&&e.sourceId&&e.targetZone>=1&&e.targetZone<=6).map(e=>[e.sourceId,e.targetZone]));for(const e of entries){if(e.state==='deleted'||!['auto','verified','provisional'].includes(e.state))continue;const batch=parseBatch(e.code.replace(/OV/gi,'V'));if(!batch)continue;for(let i=0;i<batch.length;i++){const id=e.id+':'+i;if(seen.has(id))continue;seen.add(id);const p=batch[i].parsed;const credit=e.credits?.[i];if(p.skill==='B'&&p.members.length>1&&p.members.includes(credit))p.credit=credit;out.push({...p,id,source:e.id,state:e.state,code:batch[i].code,rotation:e.rotation,side:e.side,zone:e.zone,targetZone:batch.length===1&&['A','S'].includes(p.skill)?destinations.get(e.id)??null:null,set:e.set,score:e.score,time:e.time});}}return out;}
 function blank(){return {n:0,'!':0,'+':0,'=':0,'-':0,ov:0,poor:0,points:0,errors:0,unassignedPoints:0,participation:0};}
 function add(g,p,individual=false){g.n++;g[p.grade]++;if(p.poorSet)g.poor++;if(p.skill==='B')g.participation++;const point=(['A','B'].includes(p.skill)&&p.grade==='+')||(p.skill==='S'&&p.grade==='!');
  if(point){if(!individual||p.skill!=='B'||p.credit===individual)g.points++;if(!individual&&p.skill==='B'&&!p.credit)g.unassignedPoints++;}
@@ -58,7 +322,7 @@ function sampleKey(label){const s=norm(label);if(s.length===1&&alphabet.includes
 function teach(templates,label,strokes,id){const k=sampleKey(label);if(!k||!strokes?.length||!strokes.some(s=>s.length>1))return false;const f=feature(strokes);if(!f)return false;const arr=(templates[k]||[]).filter(x=>!id||x.id!==id);arr.push({...f,id});templates[k]=arr.slice(-12);return true;}
 function forget(templates,id){if(!id)return;for(const k of Object.keys(templates)){templates[k]=templates[k].filter(x=>x.id!==id);if(!templates[k].length)delete templates[k];}}
 
-function codeSamples(templates){return Object.entries(templates).filter(([k,a])=>k.startsWith('code:')&&parse(k.slice(5))&&Array.isArray(a)&&a.length);}
+function codeSamples(templates){return Object.entries(templates).filter(([k,a])=>k.startsWith('code:')&&!k.includes('O')&&parse(k.slice(5))&&Array.isArray(a)&&a.length);}
 function uniqueSamples(a){const seen=new Set();return a.filter(t=>{const key=JSON.stringify([t.grid,t.aspect,t.count]);if(seen.has(key))return false;seen.add(key);return true;});}
 function profile(samples){const a=uniqueSamples(samples),n=a.length;if(n<3)return {n,limit:.13};const distances=a.map((t,i)=>Math.min(...a.filter((_,j)=>i!==j).map(v=>distance(t,v)))).sort((a,b)=>a-b);const q=distances[Math.floor((n-1)*.8)];return {n,limit:Math.min(.34,Math.max(.13,q+.045)),median:distances[Math.floor(n/2)],q};}
 function matchCode(f,templates,roster=[]){
@@ -89,7 +353,16 @@ function audit(templates){
 }
 return {skills,alphabet,norm,parse,parseBatch,feature,distance,groups,train,teach,forget,sampleKey,recognise,profile,matchCode,audit,flatten,summary};})();
 
-const KEY='volley-ink-lab-002',$=id=>document.getElementById(id);
+const BASE='volley-ink-lab-002';
+const currentKey=BASE+':current';
+let KEY=BASE;
+const emptyKey=BASE+':empty';
+try{
+ KEY=localStorage.getItem(currentKey)||BASE;
+ if(localStorage.getItem(KEY+':trash'))KEY=emptyKey;
+}catch{}
+const $=id=>document.getElementById(id);
+$('openSettings').onclick=()=>{$('configuration').open=true;$('configuration').scrollIntoView({block:'start'});};
 let db={schema:2,set:1,score:[0,0],entries:[],drafts:{},templates:{},points:[],rosters:{our:[],opp:[]}},blocked=false;
 
 let active=null,timers={},saveTimer=null,reportTimer=null,lastPen=-Infinity,resizePending=false,lastInput=0;const diagnostic={counts:{},events:[]};let diagTimer=null;let worker=null;const jobs=new Map(),fallback=[];
@@ -98,44 +371,87 @@ const key=(side,z)=>side+'-'+z;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const savedEntries=new Map();let savedMeta='',savedDrafts='',savedTemplates='';
-function save(){try{if(blocked)throw Error('Baza zablokowana');
+function save(){try{if(blocked||localStorage.getItem(KEY+':trash'))throw Error('Baza zablokowana');
  // Commit entries first; metadata and draft checkpoint second. Deduplicate by stable source ID on recovery.
  for(const e of db.entries){if(savedEntries.get(e.id)===e.rev)continue;localStorage.setItem(KEY+':event:'+e.id,JSON.stringify(e));savedEntries.set(e.id,e.rev);}
- const meta=JSON.stringify({schema:2,set:db.set,score:db.score,points:db.points,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
- const templates=JSON.stringify(db.templates);if(templates!==savedTemplates){localStorage.setItem(KEY+':glyphs',templates);savedTemplates=templates;}
+ const meta=JSON.stringify({schema:2,policy:db.policy,rotation:db.rotation,startRotation:db.startRotation,fixture:db.fixture,imported:db.imported,players:db.players,hasData:hasMatch(),set:db.set,score:db.score,points:db.points,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
+ const templates=JSON.stringify(db.templates);if(templates!==savedTemplates){localStorage.setItem(BASE+':glyphs',templates);savedTemplates=templates;}
  const drafts=JSON.stringify(db.drafts);if(drafts!==savedDrafts){localStorage.setItem(KEY+':drafts',drafts);savedDrafts=drafts;}
- $('status').textContent='ZAPIS LOKALNY';return true;}catch(e){$('status').textContent='UWAGA: NIE ZAPISANO · EKSPORTUJ JSON';return false;}}
-function recover(){try{const m=localStorage.getItem(KEY+':meta');if(m){const p=JSON.parse(m);if(p.schema!==2)throw Error('schema');Object.assign(db,p);}
- const d=localStorage.getItem(KEY+':drafts'),g=localStorage.getItem(KEY+':glyphs');if(d)db.drafts=JSON.parse(d);if(g)db.templates=JSON.parse(g);
+ $('status').textContent=tr('ZAPIS LOKALNY','SAVED LOCALLY');return true;}catch(e){$('status').textContent=tr('UWAGA: NIE ZAPISANO · EKSPORTUJ JSON','UNSAVED · EXPORT JSON');return false;}}
+function recover(){try{const m=localStorage.getItem(KEY+':meta');if(!m&&KEY!==BASE&&KEY!==emptyKey)throw Error('Brak meczu');if(m){const p=JSON.parse(m);if(p.schema!==2)throw Error('schema');Object.assign(db,p);}
+ const d=localStorage.getItem(KEY+':drafts'),g=localStorage.getItem(BASE+':glyphs');if(d)db.drafts=JSON.parse(d);if(g){db.templates=JSON.parse(g);savedTemplates=g;}
  const found=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(KEY+':event:')){const e=JSON.parse(localStorage.getItem(k));if(!e.id||!Array.isArray(e.strokes))throw Error('event');found.push(e);savedEntries.set(e.id,e.rev);}}
  db.entries=found.sort((a,b)=>a.time.localeCompare(b.time)||a.id.localeCompare(b.id));const ids=new Set(db.entries.map(e=>e.id));for(const k of Object.keys(db.drafts)){if(ids.has(db.drafts[k].id))delete db.drafts[k];}
  }catch(e){blocked=true;}}
 function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
-function lines(strokes){return (strokes||[]).map(s=>'<polyline points="'+s.map(p=>p[0]*1000+','+p[1]*1000).join(' ')+'" fill="none" stroke="#142d72" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');}
+function lines(strokes){return (strokes||[]).map(s=>'<polyline points="'+s.map(p=>p[0]*1000+','+p[1]*1000).join(' ')+'" fill="none" stroke="#1e1e21" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');}
 
-function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'"><span class="zone-label">'+(side==='our'?'NASI':'RYWAL')+' · Z'+z+'</span><canvas aria-label="Pole pisania Z'+z+'"></canvas></div>').join(''); for(const [side,z] of zones)draw(key(side,z));}
+function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'"><span class="zone-label">'+(side==='our'?tr('DRUŻYNA','TEAM'):tr('PRZECIWNIK','OPPONENT'))+' · Z'+z+tr('</span><canvas aria-label="Pole pisania Z','</span><canvas aria-label="Writing area Z')+z+'"></canvas></div>').join('')+'<canvas id="flightInk" aria-hidden="true"></canvas>'; redrawAll();}
 function canvasFor(k){return document.querySelector('[data-key="'+k+'"] canvas');}
 function canvasSize(c){const r=c.getBoundingClientRect(),d=Math.min(3,globalThis.devicePixelRatio||1);return [Math.max(1,Math.round(r.width*d)),Math.max(1,Math.round(r.height*d)),d];}
-function segment(c,a,b){const ctx=c.getContext('2d');const d=Math.min(3,globalThis.devicePixelRatio||1);ctx.strokeStyle='#142d72';ctx.fillStyle='#142d72';ctx.lineWidth=2.7*d;ctx.lineCap='round';ctx.lineJoin='round';if(!b||a[0]===b[0]&&a[1]===b[1]){ctx.beginPath();ctx.arc(a[0]*c.width,a[1]*c.height,1.35*d,0,Math.PI*2);ctx.fill();return;}ctx.beginPath();ctx.moveTo(a[0]*c.width,a[1]*c.height);ctx.lineTo(b[0]*c.width,b[1]*c.height);ctx.stroke();}
+function segment(c,a,b,color='#1e1e21'){const ctx=c.getContext('2d');const d=Math.min(3,globalThis.devicePixelRatio||1);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.7*d;ctx.lineCap='round';ctx.lineJoin='round';if(!b||a[0]===b[0]&&a[1]===b[1]){ctx.beginPath();ctx.arc(a[0]*c.width,a[1]*c.height,1.35*d,0,Math.PI*2);ctx.fill();return;}ctx.beginPath();ctx.moveTo(a[0]*c.width,a[1]*c.height);ctx.lineTo(b[0]*c.width,b[1]*c.height);ctx.stroke();}
 function draw(k){const c=canvasFor(k);if(!c)return;const [w,h]=canvasSize(c);if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;c.getContext('2d').clearRect(0,0,w,h);for(const stroke of db.drafts[k]?.strokes||[]){if(!stroke.length)continue;segment(c,stroke[0]);for(let i=1;i<stroke.length;i++)segment(c,stroke[i-1],stroke[i]);}}
 function mini(strokes){return '<svg class="thumb" viewBox="0 0 1000 1000" preserveAspectRatio="none">'+lines(strokes)+'</svg>';}
 function deferSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{if(active||Date.now()-lastInput<900){deferSave();return;}save();},950);}
-function deferReport(){clearTimeout(reportTimer);reportTimer=setTimeout(()=>{if(active||Date.now()-lastInput<450||$('log').contains(document.activeElement)){deferReport();return;}renderReport();},500);}
+function deferReport(){
+ if(reportTimer)return;
+ reportTimer=setTimeout(()=>{
+  reportTimer=null;
+  if(active||$('log').contains(document.activeElement)&&document.activeElement.matches('input,select')){
+   deferReport();
+   return;
+  }
+  renderReport();
+ },250);
+}
 
 let jobCounter=0;
-function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
- if($('auto').checked&&r?.auto&&r.code&&Ink.parse(r.code)&&(!db.rosters[e.side]?.length||Ink.parse(r.code).members.every(n=>db.rosters[e.side].includes(n)))){e.code=r.code;e.parsed=Ink.parse(r.code);e.state='auto';}
+function applyReading(entry,policy){
+ if(entry.state!=='pending'||policy==='manual')return;
+ const parsed=Ink.parse(entry.suggested);
+ if(!parsed)return;
+ const roster=db.rosters[entry.side];
+ if(roster.length&&!parsed.members.every(n=>roster.includes(n)))return;
+ const automatic=roster.length>0&&entry.recognition?.auto;
+ if(!automatic&&policy!=='match')return;
+ entry.code=entry.suggested;
+ entry.parsed=parsed;
+ entry.state=automatic?'auto':'provisional';
+}
+function recoverPending(){
+ for(const entry of db.entries){
+  if(entry.state!=='pending')continue;
+  entry.readPolicy='match';
+  entry.rev++;
+  applyReading(entry,'match');
+  if(entry.state==='pending'&&!jobs.has(entry.id))enqueueRecognition(entry);
+ }
+ save();
+ renderReport();
+}
+$('recoverNotes').onclick=()=>{
+ $('policy').value='match';
+ $('policy').dispatchEvent(new Event('change'));
+};
+function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
+ applyReading(e,e.readPolicy||db.policy);
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'006.0'};
  deferSave();deferReport();}
-function enqueueRecognition(e){if(!Object.keys(db.templates).length||!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
-try{worker=new Worker('recogniser-0022.js');worker.onmessage=e=>{if(e.data.type==='audit'){if(e.data.job===auditJob)renderAudit(e.data.result);return;}recogniseResult(e.data.id,e.data.result,e.data.job);};worker.onerror=()=>{worker.terminate();worker=null;jobs.clear();$('status').textContent='Rozpoznawanie niedostępne · pismo zapisane';};}catch{worker=null;}
+function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
+try{worker=new Worker('recogniser-0022.js?v=9');worker.onmessage=e=>{
+ if(e.data.type==='fallback'){
+  $('engineStatus').textContent=tr('Model pisma niedostępny · aktywne rozpoznawanie zapasowe','Handwriting model unavailable · using fallback');
+  return;
+ }
+ if(e.data.error)$('engineStatus').textContent=tr('Błąd odczytu. Możesz wpisać i zapisać kod ręcznie.','Reading failed. Enter and save the code manually.');if(e.data.type==='audit'){if(e.data.job===auditJob)renderAudit(e.data.result);return;}recogniseResult(e.data.id,e.data.result,e.data.job);};worker.onerror=()=>{worker.terminate();worker=null;jobs.clear();$('engineStatus').textContent=tr('Rozpoznawanie niedostępne. Pismo pozostaje w notatkach.','Recognition unavailable. Strokes remain in notes.');};}catch{worker=null;$('engineStatus').textContent=tr('Rozpoznawanie niedostępne. Otwórz Ink Scout przez WWW.','Recognition unavailable. Open Ink Scout in a browser.');}
 
 function trainingLabel(){const v=$('training').value;return v==='@code'?Ink.norm($('learnCode').value):v;}
-function updateLearning(message=''){if(typeof libraryLimit!=='undefined')renderLibrary();const mode=$('training').value,label=trainingLabel(),k=Ink.sampleKey(label),count=k?(db.templates[k]?.length||0):0;$('learnPanel').hidden=!mode;$('codeLabel').hidden=mode!=='@code';$('learnStatus').textContent=message||(k?'Wzorzec '+label+' · '+count+' zapisanych próbek':'Wpisz poprawny kod, np. 13+');$('learnProgress').textContent=Object.entries(db.templates).map(([k,a])=>k.replace(/^code:/,'')+': '+a.length).join(' · ')||'Brak wzorców. Pierwsza próbka jeszcze przed nami.';}
-function flush(k){clearTimeout(timers[k]);delete timers[k];if(active){schedule(k);return false;}const d=db.drafts[k];if(!d?.strokes?.length)return true;const [side,z]=k.split('-');const e={id:d.id||uid(),rev:1,side,zone:Number(z),set:d.set,score:d.score,time:d.time,strokes:d.strokes,suggested:'',code:'',parsed:null,state:'pending'};
- if(d.training){e.state='training';e.training=d.training;const tk=Ink.sampleKey(d.training);if(!tk||!d.strokes.some(s=>s.length>1)){updateLearning('Próbka zbyt krótka lub nieprawidłowa. Napisz pełny znak/kod.');return false;}
+function updateLearning(message=''){if(typeof libraryLimit!=='undefined')renderLibrary();const mode=$('training').value,label=trainingLabel(),k=Ink.sampleKey(label),count=k?(db.templates[k]?.length||0):0;$('learnPanel').hidden=!mode;$('codeLabel').hidden=mode!=='@code';$('learnStatus').textContent=message||(k?tr('Wzorzec ','Sample ')+label+' · '+count+tr(' zapisanych próbek',' saved samples'):tr('Wpisz poprawny kod, np. 13+','Enter a valid code such as 13+'));$('learnProgress').textContent=Object.entries(db.templates).map(([k,a])=>k.replace(/^code:/,'')+': '+a.length).join(' · ')||tr('Brak wzorców. Pierwsza próbka jeszcze przed nami.','No samples yet.');}
+function flush(k){clearTimeout(timers[k]);delete timers[k];if(active){schedule(k);return false;}const d=db.drafts[k];if(!d?.strokes?.length)return true;const [side,z]=k.split('-');const e={id:d.id||uid(),rev:1,readPolicy:db.policy,side,zone:Number(z),set:d.set,score:d.score,time:d.time,rotation:d.rotation,aspect:d.aspect,strokes:d.strokes,suggested:'',code:'',parsed:null,state:'pending'};
+ if(d.training){e.state='training';e.training=d.training;const tk=Ink.sampleKey(d.training);if(!tk||!d.strokes.some(s=>s.length>1)){updateLearning(tr('Próbka zbyt krótka lub nieprawidłowa. Napisz pełny znak/kod.','Invalid or too short. Write a full character or code.'));return false;}
  Ink.teach(db.templates,d.training,d.strokes,e.id);}
- const prior=db.entries.find(x=>x.id===e.id);if(prior){prior.strokes=d.strokes;prior.rev=(prior.rev||0)+1;}else db.entries.push(e);delete db.drafts[k];if(!save()){db.drafts[k]=d;updateLearning('Błąd zapisu. Próbka pozostaje na boisku.');return false;}draw(k);deferReport();
- const stored=prior||e;if(stored.state==='training'){updateLearning('ZAPISANO '+d.training+' · '+db.templates[Ink.sampleKey(d.training)].length+' próbek');}else enqueueRecognition(stored);return true;
+ const prior=db.entries.find(x=>x.id===e.id);if(prior){prior.strokes=d.strokes;prior.rev=(prior.rev||0)+1;}else db.entries.push(e);delete db.drafts[k];if(!save()){db.drafts[k]=d;updateLearning(tr('Błąd zapisu. Próbka pozostaje na boisku.','Save failed. Sample remains on court.'));return false;}draw(k);deferReport();
+ const stored=prior||e;if(stored.state==='training'){updateLearning(tr('ZAPISANO ','SAVED ')+d.training+' · '+db.templates[Ink.sampleKey(d.training)].length+tr(' próbek',' samples'));}else enqueueRecognition(stored);return true;
 }
 function delay(){return Number($('inkDelay').value);}
 function schedule(k){clearTimeout(timers[k]);delete timers[k];if(db.drafts[k]?.training||!delay())return;timers[k]=setTimeout(()=>{if(active){schedule(k);return;}flush(k);},delay());}
@@ -143,19 +459,149 @@ $('inkDelay').addEventListener('change',()=>{Object.keys(db.drafts).forEach(sche
 
 function pos(e,r){return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width))),Math.max(0,Math.min(1,(e.clientY-r.top)/Math.max(1,r.height)))];}
 function mode(){return $('inputMode').value;}
-function note(name,kind,id){diagnostic.counts[name]=(diagnostic.counts[name]||0)+1;diagnostic.events.push({event:name,kind,id,t:Date.now()});if(diagnostic.events.length>300)diagnostic.events.shift();clearTimeout(diagTimer);diagTimer=setTimeout(()=>{$('diagnostic').textContent='Wejście '+mode()+' · '+Object.entries(diagnostic.counts).map(([k,v])=>k+': '+v).join(' · ');},700);}
+function note(name,kind,id){diagnostic.counts[name]=(diagnostic.counts[name]||0)+1;diagnostic.events.push({event:name,kind,id,t:Date.now()});if(diagnostic.events.length>300)diagnostic.events.shift();clearTimeout(diagTimer);diagTimer=setTimeout(()=>{$('diagnostic').textContent=tr('Wejście ','Input ')+mode()+' · '+Object.entries(diagnostic.counts).map(([k,v])=>k+': '+v).join(' · ');},700);}
+const library=[
+ [tr('Atak','Attack'),['+','=','-','+S','=S','-S'],[tr('punkt','kill'),tr('w grze','in play'),tr('błąd','error'),tr('punkt po złej wystawie','kill after a poor set'),tr('w grze po złej wystawie','in play after a poor set'),tr('błąd po złej wystawie','error after a poor set')]],
+ [tr('Zagrywka','Serve'),['S!','S+','S=','S-'],[tr('as','ace'),tr('trudna','difficult'),tr('łatwa','easy'),tr('błąd','error')]],
+ [tr('Przyjęcie','Reception'),['R!','R+','R=','R-','V'],[tr('perfekcyjne','perfect'),tr('pozytywne','positive'),tr('słabe','poor'),tr('negatywne','negative'),tr('przechodzące','overpass')]],
+ [tr('Obrona','Dig'),['D!','D+','D=','D-'],[tr('perfekcyjna','perfect'),tr('pozytywna','positive'),tr('słaba','poor'),tr('negatywna','negative')]],
+ [tr('Blok','Block'),['B+','B=','B-'],[tr('punkt','point'),tr('wyblok','block touch'),tr('negatywny','negative')]]
+];
+let quickSuffix='+';
+$('quickMode').title=tr('Wybierz zawodnika i kod, potem przeciągnij po boisku','Choose a player and code, then drag on the court');
+function updateQuick(){
+ const number=$('number').value;
+ const numbers=new Set([...db.rosters.our,...db.rosters.opp]);
+ $('players').innerHTML=[...numbers].map(n=>'<button data-number="'+n+'" class="'+(number===n?'primary':'')+'">'+n+'</button>').join('');
+ $('codes').innerHTML=library.map(([name,codes,labels])=>'<div><span>'+name+'</span>'+codes.map((code,i)=>
+  '<button title="'+labels[i]+'" data-suffix="'+code+'" class="'+(quickSuffix===code?'primary':'')+'">'+code+'</button>').join('')+'</div>').join('');
+ $('selection').textContent=(number||'#')+quickSuffix;
+}
+$('quick').onclick=e=>{
+ if(e.target.dataset.number)$('number').value=e.target.dataset.number;
+ if(e.target.dataset.suffix)quickSuffix=e.target.dataset.suffix;
+ updateQuick();
+};
+$('number').oninput=updateQuick;
+function switchMode(quick){
+ if(!flushAll())return;
+ if(quick&&$('training').value){$('training').value='';previousTraining='';updateLearning();}
+ $('quick').hidden=!quick;
+ $('quickMode').classList.toggle('primary',quick);
+ $('penMode').classList.toggle('primary',!quick);
+ $('flush').hidden=quick;
+ $('modeHint').textContent=quick?tr('Wybierz numer i kod. Dotknij strefy lub przeciągnij do celu.','Pick a number and code. Tap a zone or drag to a target.'):tr('Kod w strefie · kreska przez siatkę','Write in a zone · draw a line across the net');
+ updateQuick();
+ updateAutoInfo();
+}
+$('quickMode').onclick=()=>switchMode(true);
+$('penMode').onclick=()=>switchMode(false);
+$('training').addEventListener('change',()=>switchMode(false));
+function quickEntry(a){
+ const [side,z]=a.k.split('-');
+ const code=$('number').value+quickSuffix;
+ const parsed=Ink.parse(code);
+ const roster=db.rosters[side];
+ delete db.drafts[a.k];
+ draw(a.k);
+ if(!/^\d{1,3}$/.test($('number').value)||!parsed||roster.length&&!roster.includes(parsed.number)){
+  $('flightStatus').textContent=tr('Wpisz numer zawodnika z tej drużyny.','Enter a number on this team.');
+  return;
+ }
+ const entry={id:uid(),rev:1,side,zone:Number(z),code,parsed,rotation:db.rotation?.zone,state:'verified',time:new Date().toISOString(),set:db.set,score:[...db.score],strokes:[]};
+ db.entries.push(entry);
+ $('flightStatus').textContent=code+' · '+sideName(side)+' Z'+z;
+ if(a.crossing&&directionSource(entry))saveDirection(a,entry.id);
+ save();renderReport();
+}
 function begin(zone,point,id,type,stream){
- if(blocked||!zone||($('penOnly').checked&&type!=='pen'))return false;if($('training').value&&!Ink.sampleKey(trainingLabel())){updateLearning('Najpierw wpisz poprawny kod.');return false;}
+ if(blocked||!zone||($('quick').hidden&&$('penOnly').checked&&type!=='pen'))return false;if($('training').value&&!Ink.sampleKey(trainingLabel())){updateLearning(tr('Najpierw wpisz poprawny kod.','Enter a valid code first.'));return false;}
  if(type==='touch'&&Date.now()-lastPen<900)return false;
  if(active){if(type==='pen')finish(active.pointer,'new-contact');else return false;}
  const k=zone.dataset.key,c=zone.querySelector('canvas');if(type==='pen')lastPen=Date.now();lastInput=Date.now();clearTimeout(timers[k]);clearTimeout(saveTimer);
  const [w,h]=canvasSize(c);if(c.width!==w||c.height!==h)draw(k);const rect=c.getBoundingClientRect();
- if(!db.drafts[k])db.drafts[k]={id:uid(),training:trainingLabel(),set:db.set,score:[...db.score],time:new Date().toISOString(),strokes:[]};
- const stroke=[pos(point,rect)];db.drafts[k].strokes.push(stroke);active={k,c,rect,stroke,pointer:id,type,stream};
+ if(!db.drafts[k])db.drafts[k]={id:uid(),rotation:db.rotation?.zone,aspect:rect.width/rect.height,training:trainingLabel(),set:db.set,score:[...db.score],time:new Date().toISOString(),strokes:[]};
+ const stroke=[pos(point,rect)];db.drafts[k].strokes.push(stroke);const flight=$('flightInk'),boardRect=flight.getBoundingClientRect();
+ flight.getContext('2d').clearRect(0,0,flight.width,flight.height);
+ active={k,c,rect,stroke,flight,boardRect,path:[pos(point,boardRect)],pointer:id,type,stream};
  segment(c,stroke[0]);note('start-'+stream,type,id);return true;
 }
-function append(point){if(!active)return;lastInput=Date.now();const a=active,p=pos(point,a.rect),last=a.stroke.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])>.0005){a.stroke.push(p);segment(a.c,last,p);}}
-function finish(pointer,why='end'){if(!active||active.pointer!==pointer)return;const a=active;active=null;lastInput=Date.now();if(a.type==='pen')lastPen=Date.now();note(why+'-'+a.stream,a.type,pointer);deferSave();schedule(a.k);if(resizePending){resizePending=false;requestAnimationFrame(redrawAll);}}
+function append(point){
+ if(!active)return;
+ lastInput=Date.now();
+ const a=active,p=pos(point,a.rect),last=a.stroke.at(-1),q=pos(point,a.boardRect);
+ if(!$('training').value){
+  const previous=a.path.at(-1);
+  if(Math.hypot(q[0]-previous[0],q[1]-previous[1])>.0005)a.path.push(q);
+  if(a.crossing)segment(a.flight,previous,q,'#c6142c');
+  else if((q[1]<.5)!==(a.path[0][1]<.5)){
+   a.crossing=true;
+   for(let i=1;i<a.path.length;i++)segment(a.flight,a.path[i-1],a.path[i],'#c6142c');
+  }
+ }
+ if(!a.crossing&&Math.hypot(p[0]-last[0],p[1]-last[1])>.0005){a.stroke.push(p);segment(a.c,last,p);}
+}
+function directionSource(entry){
+ if(entry.state==='pending')return true;
+ if(!['verified','auto','provisional'].includes(entry.state))return false;
+ const batch=Ink.parseBatch(entry.code);
+ return batch?.length===1&&['A','S'].includes(batch[0].parsed.skill);
+}
+function saveDirection(a,explicitId=null){
+ const origin=a.path[0];
+ // The furthest point captures the tip when the pen returns to draw the head.
+ const tip=a.path.reduce((best,p)=>Math.abs(p[1]-origin[1])>Math.abs(best[1]-origin[1])?p:best);
+ const [x,y]=tip.map(v=>Math.min(.99999,v));
+ if((y<.5)===(origin[1]<.5)||Math.abs(y-origin[1])<.045)return false;
+ const [targetSide,targetZone]=zones[Math.floor(4*y)*3+Math.floor(3*x)];
+ const [side,z]=a.k.split('-'),zone=Number(z);
+ if(targetSide===side)return false;
+
+ let draftId=explicitId;
+ if(!explicitId){
+ const draft=db.drafts[a.k];
+ draft.strokes.pop();
+ draftId=draft.strokes.some(stroke=>stroke.length>1)?draft.id:null;
+ if(draftId)flush(a.k);
+ else{delete db.drafts[a.k];draw(a.k);}
+ }
+
+ const time=new Date().toISOString();
+ const used=new Set(db.entries.filter(e=>e.state==='direction').map(e=>e.sourceId));
+ const candidates=db.entries.filter(e=>directionSource(e)&&!used.has(e.id)&&e.side===side&&e.zone===zone&&e.set===db.set&&e.score.join(':')===db.score.join(':')&&Date.parse(time)-Date.parse(e.time)<=12000);
+ const sourceId=draftId&&!used.has(draftId)?draftId:candidates.length===1?candidates[0].id:null;
+ db.entries.push({id:uid(),rev:1,state:'direction',side,zone,targetZone,set:db.set,score:[...db.score],time,sourceId,strokes:[a.path]});
+ $('flightStatus').textContent='Z'+zone+' → Z'+targetZone+(sourceId?tr(' · przypisano do notatki',' · linked to note'):tr(' · wybierz notatkę w sekcji Kierunki',' · choose a note under Directions'));
+ save();
+ deferReport();
+ setTimeout(()=>{if(!active)a.flight.getContext('2d').clearRect(0,0,a.flight.width,a.flight.height);},450);
+ return true;
+}
+function finish(pointer,why='end'){
+ if(!active||active.pointer!==pointer)return;
+ const a=active;
+ active=null;lastInput=Date.now();
+ if(a.type==='pen')lastPen=Date.now();
+ note(why+'-'+a.stream,a.type,pointer);
+ if(!$('quick').hidden){
+  if(['pointerup','touchend'].includes(why))quickEntry(a);
+  else{delete db.drafts[a.k];draw(a.k);}
+  return;
+ }
+ const saved=a.crossing&&['pointerup','touchend'].includes(why)&&saveDirection(a);
+ if(!saved){
+  if(a.crossing){
+   const draft=db.drafts[a.k];
+   draft.strokes.pop();
+   if(!draft.strokes.length)delete db.drafts[a.k];
+   draw(a.k);
+   $('flightStatus').textContent=tr('Zakończ kreskę wewnątrz strefy po drugiej stronie siatki.','End the line inside a zone across the net.');
+  }
+  a.flight.getContext('2d').clearRect(0,0,a.flight.width,a.flight.height);
+  deferSave();schedule(a.k);
+ }
+ if(resizePending){resizePending=false;requestAnimationFrame(redrawAll);}
+}
 const court=$('court');
 function zoneOf(e){return e.target?.closest?.('.zone');}
 function stop(e){if(e.cancelable)e.preventDefault();}
@@ -168,7 +614,7 @@ const typeOf=t=>t.touchType==='stylus'?'pen':'touch';
 const changed=e=>Array.from(e.changedTouches||[]);
 court.addEventListener('touchstart',e=>{
  if(mode()!=='touch')return;
- stop(e);const ts=changed(e),t=ts.find(x=>typeOf(x)==='pen')||ts.find(x=>!$('penOnly').checked);
+ stop(e);const ts=changed(e),t=ts.find(x=>typeOf(x)==='pen')||ts.find(x=>!$('quick').hidden||!$('penOnly').checked);
  if(t)begin(zoneOf(t)||zoneOf(e),t,t.identifier,typeOf(t),'touch');
 },{passive:false,capture:true});
 court.addEventListener('touchmove',e=>{
@@ -180,63 +626,438 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'002.2',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
-function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));}
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'006.0',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!blocked)save();});
 
 let limit=40;
-const sideName=s=>s==='our'?'NASI':'RYWAL';
+const sideName=s=>s==='our'?tr('DRUŻYNA','TEAM'):tr('PRZECIWNIK','OPPONENT');
 function reportFilter(){return {side:$('sideFilter').value||null,set:Number($('setFilter').value)||null};}
-function renderReport(){
- $('score').textContent=db.score.join(' : ');$('set').textContent='SET '+db.set;
- const selectedSet=$('setFilter').value;$('setFilter').innerHTML='<option value="">Wszystkie</option>'+Array.from({length:db.set},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');$('setFilter').value=selectedSet;
- const filter=reportFilter(),all=db.entries.filter(e=>e.state!=='deleted'&&e.state!=='training'&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set));
- const stats=Ink.summary(all);$('count').textContent=stats.events.length+' kontaktów · '+all.filter(e=>e.state==='pending').length+' notatek do sprawdzenia';
- const rows=db.entries.filter(e=>e.state!=='deleted'&&e.state!=='training'&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set)&&(!$('pendingOnly').checked||e.state==='pending')).slice().reverse().slice(0,limit);
- $('log').innerHTML=rows.map(e=>{
- const batch=Ink.parseBatch(e.code||''),training=e.state==='training';const diagnostics=e.recognition&&e.state==='pending'?'<div class="recognition-info">'+(e.recognition.d==null?'Brak wiarygodnego odczytu':'Odległość '+e.recognition.d.toFixed(3)+(e.recognition.limit!=null?' / próg '+e.recognition.limit.toFixed(3):'')+(e.recognition.margin!=null?' · przewaga '+e.recognition.margin.toFixed(3):''))+'</div>':'';const suggestions=(e.alternatives||[]).map(x=>'<button data-act="suggest" data-code="'+esc(x)+'">'+esc(x)+'</button>').join('');
- const credit=(batch||[]).map((b,i)=>b.parsed.skill==='B'&&b.parsed.members.length>1?'<label>Autor bloku '+(i+1)+' <select data-credit="'+i+'"><option value="">Nieustalony</option>'+b.parsed.members.map(n=>'<option value="'+n+'" '+(e.credits?.[i]===n?'selected':'')+'>#'+n+'</option>').join('')+'</select></label>':'').join('');
- return '<article data-id="'+esc(e.id)+'" class="'+(e.state==='pending'?'pending':'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+' · '+sideName(e.side)+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString('pl-PL')+'</div><div class="event">'+mini(e.strokes)+'<div><b>'+esc(training?'NAUKA '+e.training:e.code||e.suggested||'Nieodczytane')+'</b><small>'+esc(training?'Przykład znaku':batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?' · złe rozegranie':'')).join(' / '):'Do weryfikacji')+'</small><small>'+({auto:'Automatycznie',verified:'Sprawdzone',pending:'Oczekuje',training:'Kalibracja'}[e.state]||'')+'</small></div></div>'+(training?'':('<div class="edit"><input aria-label="Kod zagrania" value="'+esc(e.code||e.suggested)+'" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="learn">Zapisz i ucz</button><button data-act="remove" class="danger">Usuń</button></div>'+diagnostics+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit))+'</article>';}).join('')||'<p class="muted">Napisz kod na boisku.</p>';
- function table(obj,id){$(id).innerHTML=Object.entries(obj).sort(([a],[b])=>a.localeCompare(b,'pl',{numeric:true})).map(([k,g])=>{const p=k.split('|'),label=sideName(p[0])+' · '+(p.length===3?'#'+p[1]+' · ':'')+Ink.skills[p.at(-1)];return '<tr><td>'+esc(label)+'</td>'+['n','!','+','=','-','ov','points','errors','poor',...(id==='teamSummary'?['unassignedPoints']:[])].map(x=>'<td>'+g[x]+'</td>').join('')+'</tr>';}).join('')||'<tr><td colspan="'+(id==='teamSummary'?11:10)+'">Brak zaakceptowanych danych</td></tr>';}
- table(stats.teams,'teamSummary');table(stats.players,'summary');
- $('distribution').innerHTML=['our','opp'].filter(s=>!filter.side||s===filter.side).map(side=>{const total=[1,2,3,4,5,6].reduce((n,z)=>n+(stats.distribution[side+'|'+z]?.n||0),0);return '<b>'+sideName(side)+' · '+total+' ataków</b><div class="training-map">'+[4,3,2,5,6,1].map(z=>{const g=stats.distribution[side+'|'+z];return '<div>Z'+z+'<br><b>'+(total?Math.round(100*(g?.n||0)/total)+'%':'—')+'</b><br><small>'+(g?.n||0)+' prób · '+(g?.points||0)+' pkt</small></div>';}).join('')+'</div>';}).join('');
- $('templates').textContent=Object.values(db.templates).reduce((a,v)=>a+v.length,0)+' próbek · '+Object.keys(db.templates).filter(k=>k.length===1).length+' znaków · '+Object.keys(db.templates).filter(k=>k.startsWith('code:')).length+' kodów';
+function needsReview(e){
+ return e.state==='pending'||e.state==='provisional';
 }
+function updateAutoInfo(){
+ const training=$('training').value;
+ $('policy').value=training?'train':db.policy;
+ $('policy').hidden=!$('quick').hidden;
+ $('autoInfo').textContent=training?tr('Trening · próbki poza statystykami','Practice · samples excluded from stats'):
+  !$('quick').hidden?tr('Szybki zapis · kontakt od razu w statystykach','Quick entry · contacts count immediately'):{
+   match:tr('Rozpoznane kody wchodzą do statystyk od razu.','Recognised codes count immediately.'),
+   safe:tr('Tylko pewne odczyty z kadry trafiają automatycznie do statystyk.','Only confident roster matches count automatically.'),
+   manual:tr('Każdy odczyt wymaga zatwierdzenia.','Confirm every reading.')
+  }[db.policy];
+}
+$('policy').onchange=()=>{
+ const next=$('policy').value;
+ if(!flushAll()){updateAutoInfo();return;}
+ $('training').value=next==='train'?'@code':'';
+ previousTraining=$('training').value;
+ if(next!=='train'){db.policy=next;preferences.policy=next;savePreferences();}
+ updateLearning();
+ updateAutoInfo();
+ save();
+ if(next==='match')recoverPending();
+ if(next==='train')$('learnCode').focus();
+};
+function renderQuality(entries){
+ const ink=entries.filter(e=>e.strokes.length);
+ const verified=ink.filter(e=>e.state==='verified'&&(e.firstRead||e.suggested));
+ const corrections=verified.filter(e=>(e.firstRead?.code??e.suggested)!==e.code);
+ const automatic=ink.filter(e=>e.state==='auto').length;
+ const correct=verified.length-corrections.length;
+ const rate=verified.length?Math.round(100*correct/verified.length)+'%':'—';
+ $('quality').innerHTML=tr('<b>Zgodne po sprawdzeniu · ','<b>Verified correct · ')+correct+' / '+verified.length+' ('+rate+')</b>'+
+  tr('<p>Poprawione · ','<p>Corrected · ')+corrections.length+tr(' · Automatyczne bez sprawdzenia · ',' · Automatic without review · ')+automatic+'</p>'+
+  corrections.slice(-10).reverse().map(e=>'<p>'+sideName(e.side)+' Z'+e.zone+' · '+
+    esc((e.firstRead?.code??e.suggested)||tr('brak','none'))+' → <b>'+esc(e.code)+'</b></p>').join('');
+}
+function renderReport(){
+ drawRotation();
+ updateAutoInfo();
+ const home=db.fixture?.home;
+ if(home&&!['Nasi','Drużyna','Team'].includes(home))document.querySelector('[data-point="0"]').textContent=home+' +1';
+ $('score').textContent=db.score.join(' : ');$('set').textContent='SET '+db.set;
+ const selectedSet=$('setFilter').value;$('setFilter').innerHTML=tr('<option value="">Wszystkie</option>','<option value="">All</option>')+Array.from({length:db.set},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');$('setFilter').value=selectedSet;
+ const filter=reportFilter(),all=db.entries.filter(e=>['pending','auto','verified','provisional'].includes(e.state)&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set));
+ const stats=Ink.summary(db.entries,filter);
+ const included=all.filter(e=>e.state==='provisional').length;
+ const pending=all.filter(e=>e.state==='pending');
+ const reading=pending.filter(e=>jobs.has(e.id)).length;
+ const excluded=pending.length-reading;
+ $('count').innerHTML=tr('<b>W statystykach · ','<b>In stats · ')+stats.events.length+'</b>'+
+  (included?tr(' (wstępne · ',' (provisional · ')+included+')':'')+
+  (reading?tr(' · Odczytuję · ',' · Reading · ')+reading:'')+
+  (excluded?tr('<span>Poza statystykami · ','<span>Excluded · ')+excluded+'</span>':'');
+ $('recoverNotes').hidden=!excluded||db.policy==='match'||!!$('training').value;
+
+ renderQuality(all);
+ const visible=all.filter(e=>!$('pendingOnly').checked||needsReview(e));
+ const links=new Map(db.entries.filter(e=>e.state==='direction'&&e.sourceId).map(e=>[e.sourceId,e]));
+ const rows=visible.slice().reverse().slice(0,limit);
+ const expanded=new Set([...$('log').querySelectorAll('details[open]')].map(el=>el.closest('article').dataset.id));
+ $('older').hidden=visible.length<=limit;
+ $('groupReview').hidden=!all.some(needsReview);
+ $('retry').hidden=!db.entries.some(e=>e.state==='pending');
+ $('log').innerHTML=rows.map(e=>{
+ const batch=Ink.parseBatch(e.code||e.suggested||''),training=e.state==='training';const suggestions=(e.alternatives||[]).filter(code=>code!==e.suggested&&needsReview(e)).map(x=>'<button data-act="suggest" data-code="'+esc(x)+'">'+esc(x)+'</button>').join('');
+ const credit=(batch||[]).map((b,i)=>b.parsed.skill==='B'&&b.parsed.members.length>1?tr('<label>Autor bloku ','<label>Block credit ')+(i+1)+' <select data-credit="'+i+tr('"><option value="">Nieustalony</option>','"><option value="">Unknown</option>')+b.parsed.members.map(n=>'<option value="'+n+'" '+(e.credits?.[i]===n?'selected':'')+'>#'+n+'</option>').join('')+'</select></label>':'').join('');
+ const target=links.get(e.id)?.targetZone;
+ const picker=directionSource(e)?tr('<label>Cel <select class="target"><option value="">Bez kierunku</option>','<label>Target <select class="target"><option value="">No direction</option>')+[1,2,3,4,5,6].map(z=>'<option value="'+z+'" '+(target===z?'selected':'')+'>Z'+e.zone+' → Z'+z+'</option>').join('')+'</select></label>':'';
+ return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+sideName(e.side)+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
+ renderStatistics(stats,filter);
+ renderDirectionQueue(filter);
+ $('templates').textContent=Object.values(db.templates).reduce((a,v)=>a+v.length,0)+tr(' próbek · ',' samples · ')+Object.keys(db.templates).filter(k=>k.length===1).length+tr(' znaków · ',' characters · ')+Object.keys(db.templates).filter(k=>k.startsWith('code:')).length+tr(' kodów',' codes');
+}
+function renderStatistics(stats,filter){
+ function table(obj,id){$(id).innerHTML=Object.entries(obj).sort(([a],[b])=>Number(b.startsWith('our|'))-Number(a.startsWith('our|'))||a.localeCompare(b,language,{numeric:true})).map(([k,g])=>{const p=k.split('|'),label=sideName(p[0])+' · '+(p.length===3?playerLabel(p[0],p[1])+' · ':'')+Ink.skills[p.at(-1)];return '<tr><td>'+esc(label)+'</td>'+['n','!','+','=','-','ov','points','errors','poor',...(id==='teamSummary'?['unassignedPoints']:[])].map(x=>'<td>'+g[x]+'</td>').join('')+'</tr>';}).join('')||'<tr><td colspan="'+(id==='teamSummary'?11:10)+tr('">Brak zapisanych danych</td></tr>','">No recorded data</td></tr>');}
+ table(stats.teams,'teamSummary');table(stats.players,'summary');
+ $('directionMaps').innerHTML=directionMaps(stats.events,filter);
+ const origins=['our','opp'].filter(side=>!filter.side||side===filter.side).map(side=>{
+  const groups=Array.from({length:7},(_,z)=>stats.distribution[side+'|'+z]);
+  const total=groups.reduce((sum,g)=>sum+(g?.n||0),0);
+  return courtCard(side,sideName(side)+tr(' · Atak',' · Attack'),tr('Próby: ','Attempts: ')+total+tr(' · udział strefy i zdobyte punkty',' · zone share and points'),groups,total);
+ });
+ $('distribution').innerHTML='<div class="map-grid">'+origins.join('')+'</div>';
+}
+
+// Use the same orientation as the writing surface. Each zone represents an
+// aggregate, so show the share at its centre without estimating hit coordinates.
+function courtCard(side,title,subtitle,groups,total,routes=[]){
+ const top=side==='our', net=top?22:310, line=top?118:214;
+ const cells=zones.filter(([s])=>s===side).map(([,z],i)=>{
+  const g=groups[z], n=g?.n||0, pct=total?100*n/total:0;
+  const x=64+96*(i%3), front=top?i<3:i>=3;
+  const y=front?(top?70:262):(top?214:118);
+  const label=!total?'—':pct>0&&pct<1?'&lt;1%':Math.round(pct)+'%';
+  const detail=total?'N='+n+(routes.length?'':' · '+(g?.points||0)+tr(' pkt',g?.points===1?' pt':' pts')):'';
+  const color=pct>=50?'#951936':pct>=25?'#c32932':pct>=10?'#ff734a':'#ff9252';
+  return `<g transform="translate(${x} ${y})">
+   ${n?`<circle r="${32+12*Math.sqrt(pct/100)}" fill="${color}" stroke="#fff" stroke-opacity=".5"/>`:''}
+   <g fill="${pct>=25?'white':'#271d2a'}">
+    <text y="-15" font-size="12">Z${z}</text>
+    <text y="7" font-size="21" font-weight="850">${label}</text>
+    <text y="22" font-size="11">${detail}</text>
+   </g></g>`;
+ }).join('');
+ return `<figure class="map-card"><figcaption><strong>${title}</strong><small>${subtitle}</small></figcaption>
+ <svg viewBox="0 0 320 332" role="img" aria-label="${title}" text-anchor="middle" font-weight="650">
+  <rect width="320" height="332" rx="12" fill="#087e86"/>
+  <g stroke="white" stroke-width="2.5">
+   <rect x="16" y="22" width="288" height="288" fill="#ffab61"/>
+   <path d="M16 ${line}h288"/>
+   <path d="M112 22v288 M208 22v288" stroke-dasharray="5 5" opacity=".65" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(0 ${net})" fill="#09253b">
+   <path d="M7 0H313" stroke="#09253b" stroke-width="7"/>
+   <path d="M7 0H313" stroke="white" stroke-dasharray="3 2"/>
+   <circle cx="8" r="5"/><circle cx="312" r="5"/>
+   <text x="160" y="${top?-7:16}" fill="white" font-size="11" letter-spacing="2">${tr('SIATKA','NET')}</text>
+  </g>${cells}
+ </svg>${routes.length?'<p>'+routes.join(' · ')+'</p>':''}</figure>`;
+}
+
+function directionMaps(events,filter){
+ const sides=filter.side?[filter.side]:['our','opp'];
+ const cards=sides.flatMap(side=>['A','S'].map(skill=>{
+  const attempts=events.filter(e=>e.side===side&&e.skill===skill);
+  if(!attempts.length)return '';
+  const mapped=attempts.filter(e=>e.targetZone);
+  const targetSide=side==='our'?'opp':'our';
+  const groups=Array.from({length:7},()=>({n:0}));
+  for(const event of mapped)groups[event.targetZone].n++;
+  const routes=new Map();
+  for(const event of mapped){
+   const route=event.zone*10+event.targetZone;
+   routes.set(route,(routes.get(route)||0)+1);
+  }
+  const routeList=[...routes].sort(([a],[b])=>a-b).map(([route,n])=>'Z'+Math.floor(route/10)+' → Z'+route%10+' ('+n+')');
+  return courtCard(targetSide,sideName(side)+' · '+Ink.skills[skill]+' → '+sideName(targetSide),
+   tr('Kierunki: ','Directions: ')+mapped.length+' / '+attempts.length+tr(' · % zapisanych kierunków',' · % of recorded directions'),groups,mapped.length,routeList);
+ })).join('');
+ return cards?'<div class="map-grid">'+cards+'</div>':tr('<p class="muted">Brak zapisanych ataków lub zagrywek.</p>','<p class="muted">No recorded attacks or serves.</p>');
+}
+
+function renderDirectionQueue(filter){
+ const directions=db.entries.filter(e=>e.state==='direction'&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set));
+ const sources=new Map(db.entries.filter(directionSource).map(e=>[e.id,e]));
+ const unresolved=directions.filter(e=>!sources.has(e.sourceId)).length;
+ $('directionCount').textContent=directions.length+' · '+unresolved+tr(' do przypisania',' unlinked');
+ if(!$('directionPanel').open)return;
+ const used=new Set(db.entries.filter(e=>e.state==='direction').map(e=>e.sourceId));
+ $('directionLog').innerHTML=directions.slice().reverse().map(arrow=>{
+  const options=[...sources.values()].filter(e=>e.side===arrow.side&&e.zone===arrow.zone&&e.set===arrow.set&&(e.id===arrow.sourceId||!used.has(e.id))).reverse().map(e=>
+   '<option value="'+esc(e.id)+'" '+(e.id===arrow.sourceId?'selected':'')+'>'+esc(e.score.join(':')+' · '+(e.code||e.suggested||tr('Oczekująca notatka','Pending note'))+' · '+new Date(e.time).toLocaleTimeString(language))+'</option>'
+  ).join('');
+  return '<label>Set '+arrow.set+' · '+sideName(arrow.side)+' Z'+arrow.zone+' → Z'+arrow.targetZone+' <select data-direction="'+esc(arrow.id)+tr('"><option value="">Nieprzypisany</option>','"><option value="">Unlinked</option>')+options+'</select></label>';
+ }).join('')||tr('<p class="muted">Brak zapisanych kierunków.</p>','<p class="muted">No recorded directions.</p>');
+}
+$('directionPanel').addEventListener('toggle',()=>renderDirectionQueue(reportFilter()));
+$('directionLog').addEventListener('change',event=>{
+ const select=event.target.closest('select[data-direction]');
+ if(!select)return;
+ const arrow=db.entries.find(e=>e.id===select.dataset.direction&&e.state==='direction');
+ if(!arrow)return;
+ arrow.sourceId=select.value||null;
+ arrow.rev++;
+ save();renderReport();
+});
+
+function openCoachReport(){
+ if(blocked)return;
+ const filter=reportFilter();
+ const inScope=e=>(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set);
+ const stats=Ink.summary(db.entries,filter);
+ const pending=db.entries.filter(e=>e.state==='pending'&&inScope(e)).length;
+ const provisional=stats.events.filter(e=>e.state==='provisional').length;
+ const drafts=Object.entries(db.drafts).filter(([zone,d])=>!d.training&&inScope({...d,side:zone.split('-')[0]})).length;
+ const acceptedSources=new Set(stats.events.filter(e=>e.targetZone).map(e=>e.source));
+ const uncountedDirections=db.entries.filter(e=>e.state==='direction'&&inScope(e)&&!acceptedSources.has(e.sourceId)).length;
+
+ // Historical scores are reconstructed from the manual scoreboard, separately from contacts.
+ const scores=Array.from({length:db.set},()=>[0,0]);
+ for(const point of db.points)scores[point.set-1][point.side]++;
+ scores[db.set-1]=db.score;
+ const setRows=scores.map(([our,opp],i)=>{
+  const set=i+1;
+  if(filter.set&&set!==filter.set)return '';
+  return '<tr><th scope="row">'+set+(set===db.set?tr(' (bieżący)',' (current)'):'')+'</th><td>'+our+'</td><td>'+opp+'</td></tr>';
+ }).join('');
+
+ const sides=filter.side?[filter.side]:['our','opp'];
+ const attackMetrics=sides.map(side=>{
+  const attack=stats.teams[side+'|A'];
+  if(!attack)return '<p><b>'+sideName(side)+tr('</b><br>Atak · brak zapisanych prób</p>','</b><br>Attack · no attempts recorded</p>');
+  const success=Math.round(100*attack.points/attack.n);
+  const efficiency=Math.round(100*(attack.points-attack.errors)/attack.n);
+  return '<p><b>'+sideName(side)+tr('</b><br>Skuteczność ataku ','</b><br>Kill percentage ')+success+'% ('+attack.points+'/'+attack.n+tr(')<br>Efektywność ataku ',')<br>Attack efficiency ')+efficiency+'% ('+attack.points+tr(' pkt − ',attack.points===1?' pt − ':' pts − ')+attack.errors+tr(' bł.) / ',attack.errors===1?' error) / ':' errors) / ')+attack.n+tr(' prób</p>',attack.n===1?' attempt</p>':' attempts</p>');
+ }).join('');
+
+ const poor=stats.events.filter(e=>e.poorSet);
+ const poorSummary=poor.length?'<h3>'+tr('Atak po złej wystawie','Attacks after a poor set')+'</h3>'+
+  sides.map(side=>{
+   const plays=poor.filter(e=>e.side===side);
+   if(!plays.length)return '';
+   const count=grade=>plays.filter(e=>e.grade===grade).length;
+   return '<p>'+sideName(side)+' · N='+plays.length+' · '+tr('Punkty','Kills')+' '+count('+')+' · '+tr('W grze','In play')+' '+count('=')+' · '+tr('Błędy','Errors')+' '+count('-')+'</p>';
+  }).join(''):'';
+ renderStatistics(stats,filter);
+ const copyTable=id=>{
+  const table=$(id).closest('table').cloneNode(true);
+  table.querySelector('[id]').removeAttribute('id');
+  return table.outerHTML;
+ };
+ $('coachReport').innerHTML=
+  tr('<h2 id="coachTitle">Raport trenera</h2><h3>','<h2 id="coachTitle">Coach report</h2><h3>')+esc(matchLabel(db.fixture))+'</h3><p>'+(filter.set?'Set '+filter.set:tr('Wszystkie sety','All sets'))+' · '+(filter.side?sideName(filter.side):tr('Obie drużyny','Both teams'))+'</p>'+
+  tr('<h3>Wynik z tablicy</h3><table class="coach-set"><thead><tr><th>Set</th><th>Drużyna</th><th>Przeciwnik</th></tr></thead><tbody>','<h3>Scoreboard</h3><table class="coach-set"><thead><tr><th>Set</th><th>Team</th><th>Opponent</th></tr></thead><tbody>')+setRows+'</tbody></table>'+
+  tr('<h3>Zakres danych</h3><p>Kontakty: ','<h3>Coverage</h3><p>Contacts: ')+stats.events.length+tr(' · W tym wstępne: ',' · Including provisional: ')+provisional+tr(' · Poza statystykami: ',' · Excluded: ')+pending+tr(' · Na boisku: ',' · On court: ')+drafts+'</p>'+
+  tr('<small>Wstępne kontakty są uwzględnione w tabelach i mapach. Wynik pochodzi z ręcznej tablicy.</small>','<small>Includes provisional contacts in tables and maps. Score comes from the manual scoreboard.</small>')+
+  '<div class="coach-metrics">'+attackMetrics+'</div>'+
+  poorSummary+rotationReport(filter)+tr('<h3>Statystyki drużynowe</h3><div class="tablescroll">','<h3>Team statistics</h3><div class="tablescroll">')+copyTable('teamSummary')+'</div>'+
+  tr('<h3>Statystyki zawodników</h3><div class="tablescroll">','<h3>Player statistics</h3><div class="tablescroll">')+copyTable('summary')+'</div>'+
+  tr('<small>W bloku grupowym N oznacza udział. Punkt indywidualny otrzymuje ustalony autor.</small>','<small>For group blocks N counts participation. Only the credited blocker gets the point.</small>')+
+  tr('<h3 class="map-start">Rozkład ataków według strefy</h3><small>Udział w zapisanych atakach ze znaną strefą wykonania. Przybliżenie rozkładu wystaw.</small>','<h3 class="map-start">Attack origins by zone</h3><small>Share of attacks with a known origin. An estimate of set distribution.</small>')+
+  $('distribution').innerHTML+tr('<h3>Mapy kierunków ataku i zagrywki</h3><small>Kierunki oczekujące na przypisanie lub akceptację zagrania: ','<h3>Attack and serve targets</h3><small>Directions awaiting a link or play confirmation: ')+uncountedDirections+'</small>'+$('directionMaps').innerHTML;
+ $('coachDialog').showModal();$('coachDialog').scrollTop=0;
+}
+$('openCoachReport').onclick=async()=>{
+ if(active||blocked)return;
+ // Complete the last handwritten play before taking the report snapshot.
+ if(!$('training').value&&!flushAll())return;
+ const button=$('openCoachReport'),label=button.textContent;
+ try{
+  if(jobs.size){
+   button.disabled=true;
+   button.textContent=tr('Odczytuję…','Reading…');
+   const end=Date.now()+3000;
+   while(jobs.size&&Date.now()<end)await new Promise(resolve=>setTimeout(resolve,50));
+  }
+  if(!document.querySelector('dialog[open]'))openCoachReport();
+ }finally{button.disabled=false;button.textContent=label;}
+};
+$('printCoachReport').onclick=()=>window.print();
 $('log').addEventListener('click',e=>{const b=e.target.closest('button[data-act]'),a=b?.closest('article');if(!a)return;const entry=db.entries.find(x=>x.id===a.dataset.id);if(!entry)return;
- if(b.dataset.act==='suggest'){a.querySelector('input').value=b.dataset.code;return;}if(b.dataset.act==='remove'){if(!confirm('Usunąć notatkę ze statystyk? Oryginalny zapis pozostanie w kopii.'))return;entry.state='deleted';Ink.forget(db.templates,entry.id);jobs.delete(entry.id);}
- else{const batch=Ink.parseBatch(a.querySelector('input').value);if(!batch){alert('Kod nieznany. Przykłady: 13+, 13-set, 9ov, 10S!, 12,8B+.');return;}
- const roster=db.rosters[entry.side]||[];if(roster.length&&batch.some(x=>x.parsed.members.some(n=>!roster.includes(n)))){alert('Numer spoza zapisanej kadry. Popraw kod lub kadrę.');return;}
- const nextCode=batch.map(x=>x.code).join(';');if(b.dataset.act==='learn'&&batch.length!==1){alert('Nauka wymaga jednej notatki z jednym kodem. Zapisz ten zestaw bez uczenia.');return;}if(entry.code!==nextCode){entry.credits={};Ink.forget(db.templates,entry.id);}entry.code=nextCode;entry.parsed=batch.length===1?batch[0].parsed:null;entry.state='verified';jobs.delete(entry.id);if(b.dataset.act==='learn'){Ink.forget(db.templates,entry.id);Ink.teach(db.templates,nextCode,entry.strokes,entry.id);}}
- entry.rev=(entry.rev||0)+1;save();renderReport();updateLearning();});
+ if(b.dataset.act==='sample'){const url=URL.createObjectURL(new Blob([JSON.stringify({strokes:entry.strokes,suggested:entry.suggested,code:entry.code},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='probka-pisma.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}
+ if(b.dataset.act==='suggest'){const input=a.querySelector('input');input.value=b.dataset.code;input.focus();return;}if(b.dataset.act==='remove'){if(!confirm(tr('Usunąć notatkę ze statystyk? Oryginalny zapis pozostanie w kopii.','Remove note from stats? Original stays in the backup.')))return;entry.state='deleted';Ink.forget(db.templates,entry.id);jobs.delete(entry.id);}
+ else{const batch=Ink.parseBatch(a.querySelector('input').value);if(!batch){alert(tr('Kod nieznany. Przykłady: 13+, 13-set, 9V, 10S!, 12,8B+.','Unknown code. Examples: 13+, 13-set, 9V, 10S!, 12,8B+.'));return;}
+ const roster=db.rosters[entry.side]||[];if(roster.length&&batch.some(x=>x.parsed.members.some(n=>!roster.includes(n)))){alert(tr('Numer spoza zapisanej kadry. Popraw kod lub kadrę.','Number outside roster. Correct the code or roster.'));return;}
+ const nextCode=batch.map(x=>x.code).join(';');const corrected=batch.length===1&&nextCode!==(entry.code||entry.suggested);if(entry.code!==nextCode){entry.credits={};Ink.forget(db.templates,entry.id);}entry.code=nextCode;entry.parsed=batch.length===1?batch[0].parsed:null;entry.state='verified';jobs.delete(entry.id);if(corrected&&entry.strokes.length)Ink.teach(db.templates,nextCode,entry.strokes,entry.id);}
+ entry.rev=(entry.rev||0)+1;save();renderReport();updateLearning();
+ if(entry.state==='verified'&&Object.values(db.templates).some(samples=>samples.some(s=>s.id===entry.id))){
+  for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);
+ }
+ });
+$('log').addEventListener('change',event=>{
+ if(!event.target.matches('.target'))return;
+ const id=event.target.closest('article').dataset.id;
+ const entry=db.entries.find(e=>e.id===id);
+ let link=db.entries.find(e=>e.state==='direction'&&e.sourceId===id);
+ if(!link){
+  link={id:uid(),rev:0,state:'direction',side:entry.side,zone:entry.zone,set:entry.set,score:entry.score,time:entry.time,sourceId:id,strokes:[]};
+  db.entries.push(link);
+ }
+ link.rev++;
+ link.targetZone=Number(event.target.value);
+ if(!link.targetZone)link.state='deleted';
+ save();
+ renderStatistics(Ink.summary(db.entries,reportFilter()),reportFilter());
+ renderDirectionQueue(reportFilter());
+});
 $('log').addEventListener('change',e=>{const sel=e.target.closest('select[data-credit]'),a=sel?.closest('article');if(!a)return;const entry=db.entries.find(x=>x.id===a.dataset.id),i=Number(sel.dataset.credit),b=Ink.parseBatch(entry.code)?.[i];if(!b||b.parsed.skill!=='B'||(sel.value&&!b.parsed.members.includes(sel.value)))return;entry.credits??={};entry.credits[i]=sel.value||null;entry.rev++;save();renderReport();});
 for(const k of ['sideFilter','setFilter','pendingOnly'])$(k).addEventListener('change',()=>{limit=40;renderReport();});
 $('older').onclick=()=>{limit+=40;renderReport();};
 
 
 let libraryLimit=36,auditJob=0;
-function samplePreview(t){const cells=[];for(let i=0;i<576;i++){if(t.grid?.[i]>.1)cells.push('<rect x="'+(i%24)+'" y="'+Math.floor(i/24)+'" width="1" height="1" fill="#152c6a" opacity="'+Math.min(1,t.grid[i])+'"/>');}return '<svg viewBox="0 0 24 24" aria-label="Wzorzec pisma">'+cells.join('')+'</svg>';}
-function renderLibrary(){if(!$('libraryPanel').open)return;const filter=$('libraryFilter').value,all=Object.entries(db.templates).filter(([k])=>!filter||filter==='@glyph'&&k.length===1||filter==='@code'&&k.startsWith('code:')).flatMap(([k,a])=>a.map((t,i)=>({k,t,i})));$('libraryGrid').innerHTML=all.slice(0,libraryLimit).map(({k,t,i})=>'<div class="sample-card"><b>'+esc(k.replace(/^code:/,''))+'</b> <small>#'+(i+1)+'</small>'+samplePreview(t)+'<button class="danger" data-key="'+esc(k)+'" data-index="'+i+'">Usuń wzorzec</button></div>').join('')||'<p class="muted">Brak próbek</p>';$('libraryMore').hidden=all.length<=libraryLimit;}
+function samplePreview(t){const cells=[];for(let i=0;i<576;i++){if(t.grid?.[i]>.1)cells.push('<rect x="'+(i%24)+'" y="'+Math.floor(i/24)+'" width="1" height="1" fill="#1e1e21" opacity="'+Math.min(1,t.grid[i])+'"/>');}return tr('<svg viewBox="0 0 24 24" aria-label="Wzorzec pisma">','<svg viewBox="0 0 24 24" aria-label="Handwriting sample">')+cells.join('')+'</svg>';}
+function renderLibrary(){if(!$('libraryPanel').open)return;const filter=$('libraryFilter').value,all=Object.entries(db.templates).filter(([k])=>!filter||filter==='@glyph'&&k.length===1||filter==='@code'&&k.startsWith('code:')).flatMap(([k,a])=>a.map((t,i)=>({k,t,i})));$('libraryGrid').innerHTML=all.slice(0,libraryLimit).map(({k,t,i})=>'<div class="sample-card"><b>'+esc(k.replace(/^code:/,''))+'</b> <small>#'+(i+1)+'</small>'+samplePreview(t)+'<button class="danger" data-key="'+esc(k)+'" data-index="'+i+tr('">Usuń wzorzec</button></div>','">Delete sample</button></div>')).join('')||tr('<p class="muted">Brak próbek</p>','<p class="muted">No samples</p>');$('libraryMore').hidden=all.length<=libraryLimit;}
 $('libraryPanel').addEventListener('toggle',renderLibrary);$('libraryFilter').addEventListener('change',()=>{libraryLimit=36;renderLibrary();});$('libraryMore').onclick=()=>{libraryLimit+=36;renderLibrary();};
-$('libraryGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(!b||active||blocked)return;const k=b.dataset.key,i=Number(b.dataset.index);if(!db.templates[k]?.[i]||!confirm('Usunąć ten wzorzec? Dane meczowe pozostaną.'))return;const old=db.templates[k];db.templates[k]=old.filter((_,j)=>i!==j);if(!db.templates[k].length)delete db.templates[k];if(!save()){db.templates[k]=old;return;}jobs.clear();auditJob++;$('auditResult').textContent='Wzorce zmienione. Uruchom test ponownie.';renderReport();updateLearning();renderLibrary();});
-function renderAudit(r){if(!r){$('auditResult').textContent='Nie udało się przeprowadzić testu.';return;}if(!r.total){$('auditResult').textContent='Za mało danych. Potrzebne co najmniej dwa różne przykłady tego samego kodu.';return;}const pct=Math.round(r.correct/r.total*100);$('auditResult').innerHTML='<b>Test wyłączanych próbek · '+r.total+' prób</b><br>Poprawne podpowiedzi: '+r.correct+' ('+pct+'%) · błędne: '+r.wrong+' · brak odczytu: '+r.unread+'<br>Automatycznie według reguły kodowej: '+r.auto+' · błędne automatyczne: '+r.autoWrong+'<br><small>Test pełnych kodów na zapisanych etykietach, nie niezależny test rzeczywistego pisma. Nie testuje segmentacji znaków.</small><div class="audit-table"><table><thead><tr><th>Kod</th><th>Próby</th><th>Poprawne</th><th>Automat</th><th>Bł. automat</th></tr></thead><tbody>'+Object.entries(r.byCode).map(([k,g])=>'<tr><td>'+esc(k)+'</td><td>'+g.tested+'</td><td>'+g.correct+'</td><td>'+g.auto+'</td><td>'+g.autoWrong+'</td></tr>').join('')+'</tbody></table></div>';}
-$('audit').onclick=()=>{if(!worker){$('auditResult').textContent='Silnik testowy niedostępny. Odśwież stronę.';return;}const job=++auditJob;$('auditResult').textContent='Analiza wzorców…';try{worker.postMessage({type:'audit',job,templates:db.templates});}catch{$('auditResult').textContent='Nie udało się uruchomić testu.';}};
+$('libraryGrid').addEventListener('click',e=>{const b=e.target.closest('button[data-key]');if(!b||active||blocked)return;const k=b.dataset.key,i=Number(b.dataset.index);if(!db.templates[k]?.[i]||!confirm(tr('Usunąć ten wzorzec? Dane meczowe pozostaną.','Delete this sample? Match data will remain.')))return;const old=db.templates[k];db.templates[k]=old.filter((_,j)=>i!==j);if(!db.templates[k].length)delete db.templates[k];if(!save()){db.templates[k]=old;return;}jobs.clear();auditJob++;$('auditResult').textContent=tr('Wzorce zmienione. Uruchom test ponownie.','Samples changed. Run test again.');renderReport();updateLearning();renderLibrary();});
+function renderAudit(r){if(!r){$('auditResult').textContent=tr('Nie udało się przeprowadzić testu.','Test failed.');return;}if(!r.total){$('auditResult').textContent=tr('Za mało danych. Potrzebne co najmniej dwa różne przykłady tego samego kodu.','At least two different examples of the same code are required.');return;}const pct=Math.round(r.correct/r.total*100);$('auditResult').innerHTML=tr('<b>Test wyłączanych próbek · ','<b>Leave-one-out test · ')+r.total+tr(' prób</b><br>Poprawne podpowiedzi: ',' attempts</b><br>Correct suggestions: ')+r.correct+' ('+pct+tr('%) · błędne: ','%) · wrong: ')+r.wrong+tr(' · brak odczytu: ',' · unread: ')+r.unread+tr('<br>Automatycznie według reguły kodowej: ','<br>Automatic by code rule: ')+r.auto+tr(' · błędne automatyczne: ',' · incorrect automatic: ')+r.autoWrong+tr('<br><small>Test pełnych kodów na zapisanych etykietach, nie niezależny test rzeczywistego pisma. Nie testuje segmentacji znaków.</small><div class="audit-table"><table><thead><tr><th>Kod</th><th>Próby</th><th>Poprawne</th><th>Automat</th><th>Bł. automat</th></tr></thead><tbody>','<br><small>Tests saved whole-code labels. Does not test new handwriting or character segmentation.</small><div class="audit-table"><table><thead><tr><th>Code</th><th>Attempts</th><th>Correct</th><th>Auto</th><th>Auto errors</th></tr></thead><tbody>')+Object.entries(r.byCode).map(([k,g])=>'<tr><td>'+esc(k)+'</td><td>'+g.tested+'</td><td>'+g.correct+'</td><td>'+g.auto+'</td><td>'+g.autoWrong+'</td></tr>').join('')+'</tbody></table></div>';}
+$('audit').onclick=()=>{if(!worker){$('auditResult').textContent=tr('Silnik testowy niedostępny. Odśwież stronę.','Test engine unavailable. Refresh.');return;}const job=++auditJob;$('auditResult').textContent=tr('Analiza wzorców…','Analysing samples…');try{worker.postMessage({type:'audit',job,templates:db.templates});}catch{$('auditResult').textContent=tr('Nie udało się uruchomić testu.','Could not start test.');}};
 let previousTraining='';
-$('training').addEventListener('change',()=>{if(!flushAll()){$('training').value=previousTraining;$('status').textContent='Najpierw zakończ poprzednią notatkę';}else previousTraining=$('training').value;updateLearning();});
-$('learnCode').addEventListener('change',()=>{if(!flushAll())$('status').textContent='Najpierw zapisz poprzednią próbkę';updateLearning();});
-$('learnSave').onclick=()=>{if(!Object.values(db.drafts).some(d=>d.training)){updateLearning('Napisz próbkę na boisku, zanim ją zapiszesz.');return;}if(flushAll()){updateLearning('ZAPISANO · '+trainingLabel()+' · '+(db.templates[Ink.sampleKey(trainingLabel())]?.length||0)+' próbek');}};
-$('learnDiscard').onclick=()=>{if(active)return;for(const k of Object.keys(db.drafts))if(db.drafts[k].training){if(db.entries.some(e=>e.id===db.drafts[k].id)){updateLearning('Próbka była częściowo zapisana. Ponów zapis zamiast odrzucać.');continue;}clearTimeout(timers[k]);delete db.drafts[k];draw(k);}save();updateLearning('Odrzucono niezapisaną próbkę.');};
-$('retry').onclick=()=>{if(!worker){alert('Silnik rozpoznawania nie działa. Odśwież stronę.');return;}for(const e of db.entries.filter(e=>e.state==='pending'))enqueueRecognition(e);$('status').textContent='Ponowna analiza oczekujących notatek';};
+$('training').addEventListener('change',()=>{if(!flushAll()){$('training').value=previousTraining;$('status').textContent=tr('Najpierw zakończ poprzednią notatkę','Finish the previous note first');}else previousTraining=$('training').value;updateLearning();if(previousTraining)$('court').scrollIntoView({block:'start'});});
+$('learnCode').addEventListener('change',()=>{if(!flushAll())$('status').textContent=tr('Najpierw zapisz poprzednią próbkę','Save the previous sample first');updateLearning();});
+$('learnSave').onclick=()=>{if(!Object.values(db.drafts).some(d=>d.training)){updateLearning(tr('Napisz próbkę na boisku, zanim ją zapiszesz.','Write a sample before saving.'));return;}if(flushAll()){updateLearning(tr('ZAPISANO · ','SAVED · ')+trainingLabel()+' · '+(db.templates[Ink.sampleKey(trainingLabel())]?.length||0)+tr(' próbek',' samples'));for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);}};
+$('learnDiscard').onclick=()=>{if(active)return;for(const k of Object.keys(db.drafts))if(db.drafts[k].training){if(db.entries.some(e=>e.id===db.drafts[k].id)){updateLearning(tr('Próbka była częściowo zapisana. Ponów zapis zamiast odrzucać.','Sample partly saved. Retry saving.'));continue;}clearTimeout(timers[k]);delete db.drafts[k];draw(k);}save();updateLearning(tr('Odrzucono niezapisaną próbkę.','Unsaved sample discarded.'));};
+$('closeReview').onclick=()=>$('reviewDialog').close();
+$('groupReview').onclick=()=>{
+ const {side,set}=reportFilter();
+ const pending=db.entries.filter(e=>needsReview(e)&&(!side||side===e.side)&&(!set||set===e.set));
+ $('examples').innerHTML=pending.slice(-80).reverse().map(e=>
+  '<label>'+mini(e.strokes)+'<input type="checkbox" value="'+esc(e.id)+'"> '+sideName(e.side)+' Z'+e.zone+' · '+e.score.join(':')+'</label>'
+ ).join('');
+ $('reviewError').textContent='';
+ $('labelMany').value='';
+ $('examples').onchange();
+ $('reviewDialog').showModal();
+};
+$('examples').onchange=()=>{
+ const count=$('examples').querySelectorAll(':checked').length;
+ $('teachMany').disabled=!count;
+ $('teachMany').textContent=tr('Zapisz i ucz (','Save and learn (')+count+')';
+};
+$('correctMany').onsubmit=event=>{
+ event.preventDefault();
+ const code=Ink.norm($('labelMany').value),parsed=Ink.parse(code);
+ const ids=new Set([...$('examples').querySelectorAll(':checked')].map(input=>input.value));
+ const selected=db.entries.filter(e=>ids.has(e.id)&&needsReview(e));
+ if(!parsed||!ids.size||selected.length!==ids.size||selected.some(e=>{
+  const roster=db.rosters[e.side];
+  return roster.length&&parsed.members.some(n=>!roster.includes(n));
+ })){
+  $('reviewError').textContent=tr('Sprawdź kod, skład i zaznaczone notatki. Otwórz ponownie, jeśli odczyt już się zmienił.','Check the code, roster and selected notes. Reopen if readings have changed.');
+  return;
+ }
+ for(const entry of selected){
+  jobs.delete(entry.id);
+  entry.code=code;
+  entry.parsed=parsed;
+  entry.state='verified';
+  entry.rev++;
+  Ink.forget(db.templates,entry.id);
+  Ink.teach(db.templates,code,entry.strokes,entry.id);
+ }
+ const stored=save();
+ $('reviewDialog').close();
+ renderReport();
+ updateLearning();
+ if(stored)for(const e of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(e);
+};
+$('retry').onclick=()=>{if(!worker){alert(tr('Silnik rozpoznawania nie działa. Odśwież stronę.','Recognition unavailable. Refresh.'));return;}for(const e of db.entries.filter(e=>e.state==='pending')){e.readPolicy=db.policy;enqueueRecognition(e);}$('status').textContent=tr('Ponowna analiza oczekujących notatek','Retrying pending notes');};
 
-$('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if(our.includes(null)||opp.includes(null)){alert('Podaj numery oddzielone przecinkiem.');return;}db.rosters={our,opp};save();renderReport();};
-$('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','members','credit','skill','grade','poor_set','code','time'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout-002.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+$('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if((db.fixture&&!our.length)||our.includes(null)||opp.includes(null)){alert(tr('Podaj numery oddzielone przecinkiem.','Enter comma-separated numbers.'));return;}if(!validRotation(db.rotation,our)){alert(rotationError());return;}db.rosters={our,opp};updateQuick();save();renderReport();for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);};
+$('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','target_zone','members','credit','skill','grade','poor_set','code','time','status','rotation'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.targetZone??'',e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time,e.state,e.rotation??''])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 function flushAll(){if(active||blocked)return false;Object.keys(db.drafts).forEach(flush);renderReport();return Object.keys(db.drafts).length===0;}
-document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,time:new Date().toISOString()});db.score[side]++;save();renderReport();});
-$('undoPoint').onclick=()=>{if(!flushAll())return;const i=db.points.findLastIndex(p=>p.set===db.set);if(i<0)return;const p=db.points.splice(i,1)[0];db.score[p.side]=Math.max(0,db.score[p.side]-1);save();renderReport();};
-$('nextSet').onclick=()=>{if(!flushAll()||!confirm('Zacząć kolejny set?'))return;db.set++;db.score=[0,0];save();renderReport();};
+document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,rotation:db.rotation,time:new Date().toISOString()});db.rotation=afterRally(db.rotation,side);db.score[side]++;save();renderReport();});
+$('undoPoint').onclick=()=>{if(!flushAll())return;const i=db.points.findLastIndex(p=>p.set===db.set);if(i<0)return;const p=db.points.splice(i,1)[0];db.rotation=p.rotation||null;db.score[p.side]=Math.max(0,db.score[p.side]-1);save();renderReport();};
 $('flush').onclick=flushAll;
-$('export').onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-scout-002-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
-$('resetLearning').onclick=()=>{if(confirm('Usunąć wyuczone wzorce? Notatki i raport pozostaną.')){db.templates={};save();renderReport();updateLearning();}};
-recover();$('training').innerHTML+=[...Ink.alphabet].map(c=>'<option value="'+c+'">NAUKA · '+c+'</option>').join('');$('rosterOur').value=db.rosters.our.join(',');$('rosterOpp').value=db.rosters.opp.join(',');renderBoard();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>requestAnimationFrame(redrawAll)).observe($('court'));renderReport();updateLearning();if(blocked)$('status').textContent='NIE MOŻNA ODCZYTAĆ BAZY';else{save();Object.keys(db.drafts).forEach(schedule);}
+$('resetLearning').onclick=()=>{if(confirm(tr('Usunąć wyuczone wzorce? Notatki i raport pozostaną.','Clear samples? Notes and report will remain.'))){db.templates={};save();renderReport();updateLearning();}};
+function matchLabel(fixture){
+ if(!fixture)return tr('Wcześniejszy zapis','Previous match');
+ return (['Nasi','Drużyna','Team'].includes(fixture.home)?sideName('our'):fixture.home)+' — '+fixture.opponent+' · '+fixture.date.split('-').reverse().join('.');
+}
+function hasMatch(){
+ return Boolean(db.fixture||db.entries.length||db.points.length||db.set>1||Object.keys(db.drafts).length);
+}
+function loadMatch(id,meta){
+ if(active||!save()){
+  $('matchError').textContent=tr('Nie udało się zapisać meczu. Wykonaj eksport JSON.','Match save failed. Export JSON.');
+  return;
+ }
+ try{
+  if(meta)localStorage.setItem(id+':meta',JSON.stringify(meta));
+  localStorage.setItem(currentKey,id);
+  location.hash='live';
+  location.reload();
+ }catch{$('matchError').textContent=tr('Brak miejsca na zapis. Sprawdź pamięć urządzenia.','Storage full. Check your device.');}
+}
+$('matchForm').onsubmit=e=>{
+ e.preventDefault();
+ const opponent=$('opponent').value.trim(),date=$('matchDate').value;
+ const numbers=id=>$(id).value.split(/[,;\s]+/).filter(Boolean);
+ const our=numbers('homeNumbers'),opp=numbers('awayNumbers');
+ if(!opponent||!date||!our.length||[...our,...opp].some(n=>!/^\d{1,3}$/.test(n))){
+  $('matchError').textContent=tr('Podaj przeciwnika, datę i numery zawodników (1–3 cyfry).','Enter opponent, date and player numbers (1–3 digits).');
+  return;
+ }
+ const normalize=arr=>arr.map(n=>String(Number(n)));
+ const rosters={our:normalize(our),opp:normalize(opp)};
+ if(Object.values(rosters).some(arr=>new Set(arr).size!==arr.length)){
+  $('matchError').textContent=tr('Każdy numer w drużynie musi być unikalny.','Jersey numbers must be unique.');
+  return;
+ }
+ const rotation=readRotation($('initialRotation'));
+ if(!validRotation(rotation,rosters.our)){$('matchError').textContent=rotationError();return;}
+ const fixture={home:$('teamName').value.trim()||tr('Drużyna','Team'),opponent,date};
+ if(!team.players.length&&(!team.name||team.name===fixture.home)){
+  const first={name:$('teamName').value.trim(),players:rosters.our.map(number=>({number,name:'',position:''}))};
+  try{localStorage.setItem(teamKey,JSON.stringify(first));team=first;}
+  catch{$('matchError').textContent=tr('Brak miejsca na zapis drużyny.','No space to save team.');return;}
+ }
+ loadMatch(BASE+':match:'+uid(),{schema:2,policy:preferences.policy,rotation,startRotation:rotation,fixture,rosters,players:team.players.filter(p=>rosters.our.includes(p.number)&&(!team.name||fixture.home===team.name)),set:1,score:[0,0],points:[]});
+};
+</script><script src="home.js"></script><script src="rotation.js"></script><script src="profile.js"></script><script src="help.js"></script><script src="report.js"></script><script>
+recover();
+if(!blocked){
+ if(!['match','safe','manual'].includes(db.policy)){
+  const prior=localStorage.getItem(BASE+':automatic');
+  db.policy=prior==='off'?'manual':'match';
+ }
+ updateAutoInfo();
+}
+$('fixture').textContent=matchLabel(db.fixture);
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
+  const ready=await caches.has('volley-tactics-ink-0062');
+  if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
+ }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
+}
+for(const label of Object.keys(db.templates)){
+ if(label.startsWith('code:')&&label.endsWith('OV')){
+  const updated=label.replace(/OV$/,'V');
+  db.templates[updated]=[...db.templates[label],...(db.templates[updated]||[])].slice(-12);
+  delete db.templates[label];
+ }
+}
+for(const entry of db.entries){
+ if(entry.suggested)entry.suggested=entry.suggested.replace(/OV/gi,'V');
+ if(entry.alternatives)entry.alternatives=entry.alternatives.map(code=>code.replace(/OV/gi,'V'));
+}
+document.querySelector('.code-guide').innerHTML=library.map(([name,codes,labels])=>'<div><dt>'+name+'</dt>'+codes.map((code,i)=>'<dd><b>13'+code+'</b> · '+labels[i]+'</dd>').join('')+'</div>').join('')+tr('<div><dt>Blok grupowy</dt><dd>12,8B+ · jeden punkt</dd></div>','<div><dt>Group block</dt><dd>12,8B+ · one point</dd></div>');
+for(const e of db.entries){
+ if(e.code&&/OV/i.test(e.code)){e.code=e.code.replace(/OV/gi,'V');e.rev++;}
+}
+$('training').innerHTML+=[...Ink.alphabet].map(c=>'<option value="'+c+tr('">NAUKA · ','">TRAIN · ')+c+'</option>').join('');$('rosterOur').value=db.rosters.our.join(',');$('rosterOpp').value=db.rosters.opp.join(',');renderBoard();if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>requestAnimationFrame(redrawAll)).observe($('court'));renderReport();updateLearning();if(blocked)$('status').textContent=tr('NIE MOŻNA ODCZYTAĆ BAZY','CANNOT READ DATABASE');else{save();Object.keys(db.drafts).forEach(schedule);for(const entry of db.entries.filter(e=>e.state==='pending'&&!e.suggested).slice(-40))enqueueRecognition(entry);}
+if(!blocked&&db.policy==='match'){
+ for(const entry of db.entries){
+  if(entry.state!=='pending'||!entry.suggested)continue;
+  applyReading(entry,'match');
+  if(entry.state!=='pending')entry.rev++;
+ }
+ save();
+ renderReport();
+}
+if(!blocked){startHome();restoreLanguagePage();}
 </script></body></html>

@@ -1,0 +1,15 @@
+{
+  "classes": "0123456789",
+  "stages": [
+    {
+      "model": "options/digits/digits-tiny.bin",
+      "head": "options/digits/digits-tiny.head.bin",
+      "theta": 7.578
+    },
+    {
+      "model": "options/digits/digits-base.q4.bin",
+      "head": "options/digits/digits-base.head.bin"
+    }
+  ],
+  "kernel": "cnn-web.js"
+}
