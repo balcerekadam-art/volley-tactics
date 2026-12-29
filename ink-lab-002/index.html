@@ -121,27 +121,28 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 .log .event .thumb{width:72px;height:44px}
 
 #count{font-variant-numeric:tabular-nums}
-</style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css?v=72"></head>
+</style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css?v=80"><link rel="stylesheet" href="match.css?v=80"></head>
 <body>
 <header>
- <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>007.2</small></h1><small id="status">ZAPIS LOKALNY</small></div>
+ <div class="courtBrand"><img src="inkscout-mark.png" width="44" height="44" alt=""><div><h1>INK<span>SCOUT</span> <small>008.0</small></h1><small id="status">ZAPIS LOKALNY</small></div></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
 </header>
 <main>
  <section class="panel" aria-label="Boisko i wynik">
   <div class="scoreboard">
    <div class="score-controls"><button class="ourpoint" data-point="0">Moja drużyna +1</button><div class="score" id="score">0 : 0</div><button class="opppoint" data-point="1">Przeciwnik +1</button></div>
-   <div class="score-actions"><small id="set"></small><button id="rotationButton"></button><button id="undoPoint">Cofnij punkt</button><button id="nextSet">Nowy set</button></div>
+   <div class="score-actions"><button id="set"></button><button id="rotationButton"></button><button id="undoPoint">Cofnij punkt</button><button id="nextSet">Nowy set</button></div>
   </div>
   <div class="toolbar" id="entryMode"><button class="primary" id="penMode">Pismo</button><button id="quickMode">Szybki zapis</button><select id="policy" aria-label="Tryb rozpoznawania">
    <option value="match">Mecz</option><option value="safe">Bezpieczny</option>
    <option value="manual">Ręczny</option><option value="train">Trening pisma</option>
   </select><span id="modeHint">Kod w strefie · kreska przez siatkę</span></div>
-  <div class="court" id="court"></div>
+  <div id="setBreak" hidden><b>Set zakończony</b><button id="reopenSet">Wznów set</button><button class="primary" id="startNext">Nowy set</button></div>
+  <div class="surround"><div class="court" id="court"></div><i class="courtNet" aria-hidden="true"></i></div>
   <div class="court-footer"><div><small id="flightStatus" role="status"></small></div><button id="flush">Odczytaj teraz</button></div>
   <div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="13+"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div>
  </section>
- <section class="panel report" aria-labelledby="liveTitle">
+ <section class="panel report" aria-label="Statystyki na żywo">
   <div id="matchTools">
    <button id="wheel" hidden></button>
    <div class="benchActions">
@@ -156,19 +157,35 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
    <div class="toolbar"><label>Numer <input type="text" inputmode="numeric" id="number" maxlength="3" size="3"></label><strong id="selection"></strong></div>
    <div id="players"></div><div id="codes"></div>
   </section>
-  <h2 id="liveTitle">Notatki · LIVE</h2><small id="count"></small><button id="recoverNotes" hidden>Włącz Mecz i przelicz pominięte</button><small id="autoInfo"></small><small id="engineStatus" role="status"></small>
-  <div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Moja drużyna</option><option value="opp">Przeciwnik</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label><label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label></div>
-  <div class="log" id="log"></div>
+  <nav class="liveTabs" aria-label="Statystyki na żywo">
+   <button data-panel="stats" aria-controls="statsPane" aria-pressed="true">Statystyki</button>
+   <button data-panel="players" aria-controls="playersPane">Zawodnicy</button>
+   <button data-panel="notes" aria-controls="notesPane"><span>Notatki</span><i id="noteBadge" hidden></i></button>
+   <button data-panel="maps" aria-controls="mapsPane">Mapy</button>
+  </nav>
+  <div class="liveFilters"><div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Moja drużyna</option><option value="opp">Przeciwnik</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label></div></div>
+  <div id="panelBody">
+   <section id="statsPane">
+    <div id="liveStats"></div>
+    <button id="recentNote" hidden></button>
+    <details><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Kody siatkarskie</summary>
+   <dl class="code-guide"></dl>
+  </details>
+
+   </section>
+   <section id="playersPane" hidden>
+    <div id="personalStats"></div><details open><summary>Indywidualne</summary><div id="participation"></div><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details>
+   </section>
+   <section id="notesPane" hidden><h2 id="liveTitle">Notatki · LIVE</h2><small id="count"></small><button id="recoverNotes" hidden>Włącz Mecz i przelicz pominięte</button><small id="autoInfo"></small><small id="engineStatus" role="status"></small>
+  <label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label><div class="log" id="log"></div>
   <div class="toolbar"><button id="older">Starsze notatki</button><button id="groupReview">Popraw kilka</button><button id="retry">Ponów odczyt</button></div>
   <details><summary>Jakość odczytu</summary>
    <div id="quality" class="help"></div>
    <p class="help">Porównanie pierwszego odczytu z ręcznie sprawdzonym kodem. Dla starszych notatek używamy ostatniej zapisanej podpowiedzi. Filtry drużyny i seta działają także tutaj.</p>
   </details>
-  <details><summary>Kody siatkarskie</summary>
-   <dl class="code-guide"></dl>
-  </details>
-  <details id="directionPanel"><summary>Kierunki · <span id="directionCount"></span></summary><div id="directionLog"></div><div id="directionMaps"></div></details><details><summary>Statystyki na żywo</summary><details><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Indywidualne</summary><div id="participation"></div><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details><small>Statystyki obejmują również wpisy wstępne. Niepełna próba; wynik niezależny. Minus przy R/D/B nie oznacza automatycznie straty punktu.</small>
- </details>
+  </section>
+   <section id="mapsPane" hidden><details id="directionPanel" open><summary>Kierunki · <span id="directionCount"></span></summary><div id="directionLog"></div><div id="directionMaps"></div></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details></section>
+  </div>
  </section>
  <details class="panel configuration" id="configuration"><summary>Ustawienia i kalibracja</summary>
   <p class="help">Wprowadź numery meczowe, aby zawęzić podpowiedzi. Jeśli kod się nie odczyta, wpisz go w notatce i zapisz. Program zapamięta poprawiony pojedynczy kod jako wzorzec Twojego pisma.</p>
@@ -277,26 +294,41 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 </dialog>
 <dialog id="rotationDialog" aria-labelledby="rotationTitle">
  <h2 id="rotationTitle"></h2><p id="rotationHint"></p>
+ <div id="scoreEditor">
+   <label>Set<input id="editSet" type="number" inputmode="numeric" min="1" max="1000" required></label>
+   <label><span id="editHomeName"></span><input id="editHome" type="number" inputmode="numeric" min="0" max="999" required></label>
+   <label><span id="editAwayName"></span><input id="editAway" type="number" inputmode="numeric" min="0" max="999" required></label>
+ </div>
  <section id="liveRotation" class="rotation"></section><p id="rotationError" role="alert"></p>
- <div class="toolbar"><button id="rotationSave" class="primary"></button><button id="rotationCancel">Anuluj</button></div>
+ <div class="toolbar"><button id="rotationSave" class="primary"></button><button id="rotationCancel">Anuluj</button><button id="endSet"></button><button id="advanceSet"></button></div>
 </dialog>
 <dialog id="coachDialog" aria-labelledby="coachTitle">
  <form method="dialog" class="toolbar">
-  <button type="button" class="primary" id="downloadReport">Pobierz PDF</button><button type="button" id="printCoachReport">Drukuj</button>
+  <button type="button" id="present">Prezentuj</button><button type="button" class="primary" id="downloadReport">Pobierz PDF</button><button type="button" id="printCoachReport">Drukuj</button>
   <button>Zamknij</button>
  </form>
  <section id="coachReport"></section>
 <footer class="credit" lang="en">designed by Adam Balcerek</footer>
 </dialog>
-<script src="language.js?v=72"></script><script>
+<dialog id="deck" aria-labelledby="slideTitle">
+ <div class="deckShell">
+  <div class="deckHead"><div class="deckBrand"><img width="34" height="34" alt="" src="inkscout-mark.png">INK<span>SCOUT</span></div><div id="deckFixture"></div>
+  <button id="closeDeck">Zamknij</button></div>
+  <div id="slide" aria-live="polite"></div>
+  <div class="deckControls"><button id="backSlide" aria-label="Poprzedni slajd">←</button><span id="slideCount"></span><button id="nextSlide" aria-label="Następny slajd">→</button></div>
+  <div id="slideTrack"><i></i></div>
+ </div>
+</dialog>
+<script src="language.js?v=80"></script><script>
 const Ink=(()=>{
-const skills={A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
+const skills={E:tr('Błąd osobisty','Personal error'),A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
 const alphabet='0123456789ABDRSVET+-,=!';
 const norm=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
 function parse(raw){
  const s=norm(raw);let m=s.match(/^(\d{1,3})A?([+=-])S(?:ET)?$/);
  const single=(n,skill,grade,poorSet=false)=>({number:String(Number(n)),members:[String(Number(n))],credit:String(Number(n)),skill,grade,poorSet});
  if(m)return single(m[1],'A',m[2],true);
+ m=s.match(/^(\d{1,3})E$/);if(m)return single(m[1],'E','-');
  m=s.match(/^(\d{1,3})(?:R)?V$/);if(m)return single(m[1],'R','ov');
  m=s.match(/^(\d{1,3}(?:,\d{1,3}){1,2})B([+=-])$/);
  if(m){const members=m[1].split(',').map(n=>String(Number(n)));if(new Set(members).size!==members.length)return null;return {number:null,members,credit:null,skill:'B',grade:m[2],poorSet:false};}
@@ -387,7 +419,7 @@ try{
 }catch{}
 const $=id=>document.getElementById(id);
 $('openSettings').onclick=()=>{$('configuration').open=true;$('configuration').scrollIntoView({block:'start'});};
-let db={schema:2,set:1,score:[0,0],entries:[],drafts:{},templates:{},points:[],actions:[],starts:{},rosters:{our:[],opp:[]}},blocked=false;
+let db={schema:2,set:1,score:[0,0],entries:[],drafts:{},templates:{},points:[],actions:[],starts:{},setEnded:false,finalScores:{},rosters:{our:[],opp:[]}},blocked=false;
 
 let active=null,timers={},saveTimer=null,reportTimer=null,lastPen=-Infinity,resizePending=false,lastInput=0;const diagnostic={counts:{},events:[]};let diagTimer=null;let worker=null;const jobs=new Map(),fallback=[];
 const zones=[['opp',1],['opp',6],['opp',5],['opp',2],['opp',3],['opp',4],['our',4],['our',3],['our',2],['our',5],['our',6],['our',1]];
@@ -398,7 +430,7 @@ const savedEntries=new Map();let savedMeta='',savedDrafts='',savedTemplates='';
 function save(){try{if(blocked||localStorage.getItem(KEY+':trash'))throw Error('Baza zablokowana');
  // Commit entries first; metadata and draft checkpoint second. Deduplicate by stable source ID on recovery.
  for(const e of db.entries){if(savedEntries.get(e.id)===e.rev)continue;localStorage.setItem(KEY+':event:'+e.id,JSON.stringify(e));savedEntries.set(e.id,e.rev);}
- const meta=JSON.stringify({schema:2,policy:db.policy,rotation:db.rotation,startRotation:db.startRotation,fixture:db.fixture,imported:db.imported,players:db.players,hasData:hasMatch(),set:db.set,score:db.score,points:db.points,actions:db.actions,starts:db.starts,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
+ const meta=JSON.stringify({schema:2,policy:db.policy,rotation:db.rotation,startRotation:db.startRotation,fixture:db.fixture,imported:db.imported,players:db.players,hasData:hasMatch(),set:db.set,score:db.score,points:db.points,actions:db.actions,starts:db.starts,setEnded:db.setEnded,finalScores:db.finalScores,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
  const templates=JSON.stringify(db.templates);if(templates!==savedTemplates){localStorage.setItem(BASE+':glyphs',templates);savedTemplates=templates;}
  const drafts=JSON.stringify(db.drafts);if(drafts!==savedDrafts){localStorage.setItem(KEY+':drafts',drafts);savedDrafts=drafts;}
  $('status').textContent=tr('ZAPIS LOKALNY','SAVED LOCALLY');return true;}catch(e){$('status').textContent=tr('UWAGA: NIE ZAPISANO · EKSPORTUJ JSON','UNSAVED · EXPORT JSON');return false;}}
@@ -410,7 +442,7 @@ function recover(){try{const m=localStorage.getItem(KEY+':meta');if(!m&&KEY!==BA
 function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function lines(strokes){return (strokes||[]).map(s=>'<polyline points="'+s.map(p=>p[0]*1000+','+p[1]*1000).join(' ')+'" fill="none" stroke="#1e1e21" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');}
 
-function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'"><span class="zone-label">'+esc(sideName(side))+' · Z'+z+tr('</span><canvas aria-label="Pole pisania Z','</span><canvas aria-label="Writing area Z')+z+'"></canvas></div>').join('')+'<canvas id="flightInk" aria-hidden="true"></canvas>'; redrawAll();}
+function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'" data-zone="'+z+'"><span class="zone-label">'+esc(sideName(side))+' · Z'+z+tr('</span><canvas aria-label="Pole pisania Z','</span><canvas aria-label="Writing area Z')+z+'"></canvas></div>').join('')+'<canvas id="flightInk" aria-hidden="true"></canvas>'; redrawAll();}
 function canvasFor(k){return document.querySelector('[data-key="'+k+'"] canvas');}
 function canvasSize(c){const r=c.getBoundingClientRect(),d=Math.min(3,globalThis.devicePixelRatio||1);return [Math.max(1,Math.round(r.width*d)),Math.max(1,Math.round(r.height*d)),d];}
 function segment(c,a,b,color='#1e1e21'){const ctx=c.getContext('2d');const d=Math.min(3,globalThis.devicePixelRatio||1);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.7*d;ctx.lineCap='round';ctx.lineJoin='round';if(!b||a[0]===b[0]&&a[1]===b[1]){ctx.beginPath();ctx.arc(a[0]*c.width,a[1]*c.height,1.35*d,0,Math.PI*2);ctx.fill();return;}ctx.beginPath();ctx.moveTo(a[0]*c.width,a[1]*c.height);ctx.lineTo(b[0]*c.width,b[1]*c.height);ctx.stroke();}
@@ -459,10 +491,10 @@ $('recoverNotes').onclick=()=>{
 };
 function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
  applyReading(e,e.readPolicy||db.policy);
- if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'007.2'};
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'008.0'};
  deferSave();deferReport();}
 function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
-try{worker=new Worker('recogniser-0022.js?v=9');worker.onmessage=e=>{
+try{worker=new Worker('recogniser-0022.js?v=80');worker.onmessage=e=>{
  if(e.data.type==='fallback'){
   $('engineStatus').textContent=tr('Model pisma niedostępny · aktywne rozpoznawanie zapasowe','Handwriting model unavailable · using fallback');
   return;
@@ -485,6 +517,7 @@ function pos(e,r){return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.
 function mode(){return $('inputMode').value;}
 function note(name,kind,id){diagnostic.counts[name]=(diagnostic.counts[name]||0)+1;diagnostic.events.push({event:name,kind,id,t:Date.now()});if(diagnostic.events.length>300)diagnostic.events.shift();clearTimeout(diagTimer);diagTimer=setTimeout(()=>{$('diagnostic').textContent=tr('Wejście ','Input ')+mode()+' · '+Object.entries(diagnostic.counts).map(([k,v])=>k+': '+v).join(' · ');},700);}
 const library=[
+ [tr('Błąd osobisty','Personal error'),['E'],[tr('utrata punktu · wynik zmień ręcznie','point lost · score manually')]],
  [tr('Atak','Attack'),['+','=','-','+S','=S','-S'],[tr('punkt','kill'),tr('w grze','in play'),tr('błąd','error'),tr('punkt po złej wystawie','kill after a poor set'),tr('w grze po złej wystawie','in play after a poor set'),tr('błąd po złej wystawie','error after a poor set')]],
  [tr('Zagrywka','Serve'),['S!','S+','S=','S-'],[tr('as','ace'),tr('trudna','difficult'),tr('łatwa','easy'),tr('błąd','error')]],
  [tr('Przyjęcie','Reception'),['R!','R+','R=','R-','V'],[tr('perfekcyjne','perfect'),tr('pozytywne','positive'),tr('słabe','poor'),tr('negatywne','negative'),tr('przechodzące','overpass')]],
@@ -511,6 +544,7 @@ function switchMode(quick){
  if(!flushAll())return;
  if(quick&&$('training').value){$('training').value='';previousTraining='';updateLearning();}
  $('quick').hidden=!quick;
+ if(quick)$('quick').scrollTop=0;
  $('quickMode').classList.toggle('primary',quick);
  $('penMode').classList.toggle('primary',!quick);
  $('flush').hidden=quick;
@@ -536,10 +570,14 @@ function quickEntry(a){
  db.entries.push(entry);
  $('flightStatus').textContent=code+' · '+sideName(side)+' Z'+z;
  if(a.crossing&&directionSource(entry))saveDirection(a,entry.id);
+ else if(a.crossing){
+  const flight=$('flightInk');
+  flight.getContext('2d').clearRect(0,0,flight.width,flight.height);
+ }
  save();renderReport();
 }
 function begin(zone,point,id,type,stream){
- if(blocked||!zone||($('quick').hidden&&$('penOnly').checked&&type!=='pen'))return false;if($('training').value&&!Ink.sampleKey(trainingLabel())){updateLearning(tr('Najpierw wpisz poprawny kod.','Enter a valid code first.'));return false;}
+ if(blocked||db.setEnded||!zone||($('quick').hidden&&$('penOnly').checked&&type!=='pen'))return false;if($('training').value&&!Ink.sampleKey(trainingLabel())){updateLearning(tr('Najpierw wpisz poprawny kod.','Enter a valid code first.'));return false;}
  if(type==='touch'&&Date.now()-lastPen<900)return false;
  if(active){if(type==='pen')finish(active.pointer,'new-contact');else return false;}
  const k=zone.dataset.key,c=zone.querySelector('canvas');if(type==='pen')lastPen=Date.now();lastInput=Date.now();clearTimeout(timers[k]);clearTimeout(saveTimer);
@@ -650,7 +688,7 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'007.2',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'008.0',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
@@ -716,8 +754,8 @@ function renderReport(){
  document.querySelector('[data-point="0"]').textContent=label+' +1';
  $('sideFilter').querySelector('[value=our]').textContent=label;
  $('counterHint').textContent=label+' · '+tr('Przeciwnik','Opponent');
- $('score').textContent=db.score.join(' : ');$('set').textContent='SET '+db.set;
- const selectedSet=$('setFilter').value;$('setFilter').innerHTML=tr('<option value="">Wszystkie</option>','<option value="">All</option>')+Array.from({length:db.set},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');$('setFilter').value=selectedSet;
+ $('score').textContent=db.score.join(' : ');updateMatchControls();
+ const selectedSet=$('setFilter').value;$('setFilter').innerHTML=tr('<option value="">Wszystkie</option>','<option value="">All</option>')+matchScores().map(([n])=>'<option value="'+n+'">'+n+'</option>').join('');$('setFilter').value=selectedSet;
  const filter=reportFilter(),all=db.entries.filter(e=>['pending','auto','verified','provisional'].includes(e.state)&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set));
  const stats=Ink.summary(db.entries,filter);
  const included=all.filter(e=>e.state==='provisional').length;
@@ -745,6 +783,7 @@ function renderReport(){
  const picker=directionSource(e)?tr('<label>Cel <select class="target"><option value="">Bez kierunku</option>','<label>Target <select class="target"><option value="">No direction</option>')+[1,2,3,4,5,6].map(z=>'<option value="'+z+'" '+(target===z?'selected':'')+'>Z'+e.zone+' → Z'+z+'</option>').join('')+'</select></label>':'';
  return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+esc(sideName(e.side))+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
  renderStatistics(stats,filter);
+ renderLive(stats,filter,all);
  renderDirectionQueue(filter);
  $('templates').textContent=Object.values(db.templates).reduce((a,v)=>a+v.length,0)+tr(' próbek · ',' samples · ')+Object.keys(db.templates).filter(k=>k.length===1).length+tr(' znaków · ',' characters · ')+Object.keys(db.templates).filter(k=>k.startsWith('code:')).length+tr(' kodów',' codes');
 }
@@ -756,7 +795,7 @@ function renderStatistics(stats,filter){
    Number(b.startsWith('our|'))-Number(a.startsWith('our|'))||a.localeCompare(b,language,{numeric:true}));
   $(id).innerHTML=rows.map(([key,g])=>{
    const parts=key.split('|');
-   const labels=[sideName(parts[0])];
+   const labels=[club(parts[0])];
    if(parts.length===3)labels.push(playerLabel(parts[0],parts[1]));
    labels.push(Ink.skills[parts.at(-1)]||tr('Bez kontaktu','No touch'));
    const cells=fields.map(field=>'<td>'+g[field]+'</td>').join('');
@@ -765,21 +804,23 @@ function renderStatistics(stats,filter){
  }
  const appearances=playerAppearances(stats.events,filter);
  $('participation').innerHTML=participationReport(appearances,filter);
- const individual={...stats.players};
+ const regular=obj=>Object.fromEntries(Object.entries(obj).filter(([key])=>!key.endsWith('|E')));
+ const individual=regular(stats.players);
  const touched=new Set(Object.keys(individual).map(key=>key.split('|').slice(0,2).join('|')));
  for(const row of appearances){
   const key=row.side+'|'+row.number;
-  if(!touched.has(key))individual[key+'|none']=Ink.blank();
+  if(!touched.has(key)&&!stats.players[key+'|E'])individual[key+'|none']=Ink.blank();
  }
- table(stats.teams,'teamSummary');
+ table(regular(stats.teams),'teamSummary');
  table(individual,'summary');
  $('directionMaps').innerHTML=directionMaps(stats.events,filter);
- const origins=['our','opp'].filter(side=>!filter.side||side===filter.side).map(side=>{
+ const origins=scopedSides(filter).map(side=>{
   const groups=Array.from({length:7},(_,z)=>stats.distribution[side+'|'+z]);
   const total=groups.reduce((sum,g)=>sum+(g?.n||0),0);
-  return courtCard(side,sideName(side)+tr(' · Atak',' · Attack'),tr('Próby: ','Attempts: ')+total+tr(' · udział strefy i zdobyte punkty',' · zone share and points'),groups,total);
+  if(!total)return '';
+  return courtCard(side,club(side)+tr(' · Atak',' · Attack'),tr('Próby: ','Attempts: ')+total+tr(' · udział strefy i zdobyte punkty',' · zone share and points'),groups,total);
  });
- $('distribution').innerHTML='<div class="map-grid">'+origins.join('')+'</div>';
+ $('distribution').innerHTML=origins.some(Boolean)?'<div class="map-grid">'+origins.join('')+'</div>':tr('<p>Brak ataków z zapisaną strefą.</p>','<p>No attacks with a recorded zone.</p>');
 }
 
 // Use the same orientation as the writing surface. Each zone represents an
@@ -824,6 +865,7 @@ function directionMaps(events,filter){
   const attempts=events.filter(e=>e.side===side&&e.skill===skill);
   if(!attempts.length)return '';
   const mapped=attempts.filter(e=>e.targetZone);
+  if(!mapped.length)return '';
   const targetSide=side==='our'?'opp':'our';
   const groups=Array.from({length:7},()=>({n:0}));
   for(const event of mapped)groups[event.targetZone].n++;
@@ -832,11 +874,11 @@ function directionMaps(events,filter){
    const route=event.zone*10+event.targetZone;
    routes.set(route,(routes.get(route)||0)+1);
   }
-  const routeList=[...routes].sort(([a],[b])=>a-b).map(([route,n])=>'Z'+Math.floor(route/10)+' → Z'+route%10+' ('+n+')');
-  return courtCard(targetSide,sideName(side)+' · '+Ink.skills[skill]+' → '+sideName(targetSide),
+  const routeList=[...routes].sort(([a,x],[b,y])=>y-x||a-b).map(([route,n])=>'Z'+Math.floor(route/10)+' → Z'+route%10+' ('+n+')');
+  return courtCard(targetSide,club(side)+' · '+Ink.skills[skill]+' → '+club(targetSide),
    tr('Kierunki: ','Directions: ')+mapped.length+' / '+attempts.length+tr(' · % zapisanych kierunków',' · % of recorded directions'),groups,mapped.length,routeList);
  })).join('');
- return cards?'<div class="map-grid">'+cards+'</div>':tr('<p class="muted">Brak zapisanych ataków lub zagrywek.</p>','<p class="muted">No recorded attacks or serves.</p>');
+ return cards?'<div class="map-grid">'+cards+'</div>':tr('<p class="muted">Brak zapisanych kierunków ataku lub zagrywki.</p>','<p class="muted">No recorded attack or serve directions.</p>');
 }
 
 function renderDirectionQueue(filter){
@@ -844,7 +886,7 @@ function renderDirectionQueue(filter){
  const sources=new Map(db.entries.filter(directionSource).map(e=>[e.id,e]));
  const unresolved=directions.filter(e=>!sources.has(e.sourceId)).length;
  $('directionCount').textContent=directions.length+' · '+unresolved+tr(' do przypisania',' unlinked');
- if(!$('directionPanel').open)return;
+ if($('mapsPane').hidden||!$('directionPanel').open)return;
  const used=new Set(db.entries.filter(e=>e.state==='direction').map(e=>e.sourceId));
  $('directionLog').innerHTML=directions.slice().reverse().map(arrow=>{
   const options=[...sources.values()].filter(e=>e.side===arrow.side&&e.zone===arrow.zone&&e.set===arrow.set&&(e.id===arrow.sourceId||!used.has(e.id))).reverse().map(e=>
@@ -875,32 +917,21 @@ function openCoachReport(){
  const acceptedSources=new Set(stats.events.filter(e=>e.targetZone).map(e=>e.source));
  const uncountedDirections=db.entries.filter(e=>e.state==='direction'&&inScope(e)&&!acceptedSources.has(e.sourceId)).length;
 
- // Historical scores are reconstructed from the manual scoreboard, separately from contacts.
- const scores=Array.from({length:db.set},()=>[0,0]);
- for(const point of db.points)scores[point.set-1][point.side]++;
- scores[db.set-1]=db.score;
- const setRows=scores.map(([our,opp],i)=>{
-  const set=i+1;
-  if(filter.set&&set!==filter.set)return '';
-  return '<tr><th scope="row">'+set+(set===db.set?tr(' (bieżący)',' (current)'):'')+'</th><td>'+our+'</td><td>'+opp+'</td></tr>';
- }).join('');
-
- const sides=filter.side?[filter.side]:['our','opp'];
- const attackMetrics=sides.map(side=>{
-  const attack=stats.teams[side+'|A'];
-  if(!attack)return '<p><b>'+esc(sideName(side))+tr('</b><br>Atak · brak zapisanych prób</p>','</b><br>Attack · no attempts recorded</p>');
-  const success=Math.round(100*attack.points/attack.n);
-  const efficiency=Math.round(100*(attack.points-attack.errors)/attack.n);
-  return '<p><b>'+esc(sideName(side))+tr('</b><br>Skuteczność ataku ','</b><br>Kill percentage ')+success+'% ('+attack.points+'/'+attack.n+tr(')<br>Efektywność ataku ',')<br>Attack efficiency ')+efficiency+'% ('+attack.points+tr(' pkt − ',attack.points===1?' pt − ':' pts − ')+attack.errors+tr(' bł.) / ',attack.errors===1?' error) / ':' errors) / ')+attack.n+tr(' prób</p>',attack.n===1?' attempt</p>':' attempts</p>');
- }).join('');
-
+ const scores=matchScores().filter(([n])=>!filter.set||n===filter.set);
+ const sides=scopedSides(filter);
+ const title=matchLabel(db.fixture);
+ const scope=(filter.set?'Set '+filter.set:tr('Wszystkie sety','All sets'))+'  /  '+(filter.side?club(filter.side):tr('Obie drużyny','Both teams'));
+ const coverage=tr('Zapisy ','Entries ')+stats.events.length+tr('   ·   Wstępne ','   ·   Provisional ')+provisional+
+  tr('   ·   Pominięte ','   ·   Excluded ')+pending+tr('   ·   Na boisku ','   ·   On court ')+drafts;
+ const edited=db.actions.some(a=>a.kind==='correction'&&(!filter.set||a.set===filter.set));
+ const note=edited?tr('Wynik po korekcie. Statystyki rotacji i zawodników obejmują tylko zapisane akcje.','Score adjusted. Player and rotation stats include only recorded rallies.'):'';
  const poor=stats.events.filter(e=>e.poorSet);
- const poorSummary=poor.length?'<h3>'+tr('Atak po złej wystawie','Attacks after a poor set')+'</h3>'+
+ const poorSummary=poor.length?'<h3 class="poorHeading">'+tr('Atak po złej wystawie','Attacks after a poor set')+'</h3>'+
   sides.map(side=>{
    const plays=poor.filter(e=>e.side===side);
    if(!plays.length)return '';
    const count=grade=>plays.filter(e=>e.grade===grade).length;
-   return '<p>'+esc(sideName(side))+' · N='+plays.length+' · '+tr('Punkty','Kills')+' '+count('+')+' · '+tr('W grze','In play')+' '+count('=')+' · '+tr('Błędy','Errors')+' '+count('-')+'</p>';
+   return '<p class="poorLine">'+esc(club(side))+' · N='+plays.length+' · '+tr('Punkty','Kills')+' '+count('+')+' · '+tr('W grze','In play')+' '+count('=')+' · '+tr('Błędy','Errors')+' '+count('-')+'</p>';
   }).join(''):'';
  renderStatistics(stats,filter);
  const copyTable=id=>{
@@ -908,17 +939,35 @@ function openCoachReport(){
   table.querySelector('[id]').removeAttribute('id');
   return table.outerHTML;
  };
+ const metricCards=sides.map(side=>{
+  const m=teamNumbers(stats,side);
+  return '<section><h4>'+esc(club(side))+'</h4>'+['attack','efficiency','reception','errors'].map(k=>
+   '<div><b>'+m[k]+'</b><span>'+comparisonLabels[k]+'</span></div>').join('')+
+   '<small>'+tr('Atak','Attack')+' '+m.kills+'/'+m.attempts+'   ·   '+tr('Asy','Aces')+' '+m.aces+'   ·   '+tr('Bloki pkt','Kill blocks')+' '+m.blocks+'   ·   '+tr('Przyjęcia','Receptions')+' '+m.received+'</small></section>';
+ }).join('');
+ const scoreTable='<table class="coach-set"><thead><tr><th>Set</th><th>'+esc(club('our'))+'</th><th>'+esc(club('opp'))+'</th></tr></thead><tbody>'+
+  scores.map(([n,score])=>'<tr><th>'+n+(n===db.set&&!db.setEnded?tr('  ·  w grze','  ·  live'):'')+'</th>'+score.map((v,i)=>'<td class="'+(v>score[1-i]?'lead':'')+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const rotation=filter.side==='opp'?'':rotationReport(filter);
+ const errors=personalErrors(stats,filter);
+ const hasDetails=!!(stats.events.length||$('participation').children.length||$('summary').querySelectorAll('td').length>1);
+ const separate=hasDetails&&(rotation.includes('rotationTable')||$('summary').children.length>12);
+ const hasOrigins=stats.events.some(e=>e.skill==='A'&&e.zone);
+ const hasTargets=stats.events.some(e=>e.targetZone);
+ const mapTitles=[tr('Rozkład ataków według strefy','Attack origins by zone'),tr('Kierunki ataku i zagrywki','Attack and serve targets')];
  $('coachReport').innerHTML=
-  tr('<h2 id="coachTitle">Raport trenera</h2><h3>','<h2 id="coachTitle">Coach report</h2><h3>')+esc(matchLabel(db.fixture))+'</h3><p>'+(filter.set?'Set '+filter.set:tr('Wszystkie sety','All sets'))+' · '+(filter.side?esc(sideName(filter.side)):tr('Obie drużyny','Both teams'))+'</p>'+
-  '<h3>'+tr('Wynik z tablicy','Scoreboard')+'</h3><table class="coach-set"><thead><tr><th>Set</th><th>'+esc(sideName('our'))+'</th><th>'+tr('Przeciwnik','Opponent')+'</th></tr></thead><tbody>'+setRows+'</tbody></table>'+
-  tr('<h3>Zakres danych</h3><p>Kontakty: ','<h3>Coverage</h3><p>Contacts: ')+stats.events.length+tr(' · W tym wstępne: ',' · Including provisional: ')+provisional+tr(' · Poza statystykami: ',' · Excluded: ')+pending+tr(' · Na boisku: ',' · On court: ')+drafts+'</p>'+
-  tr('<small>Wstępne kontakty są uwzględnione w tabelach i mapach. Wynik pochodzi z ręcznej tablicy.</small>','<small>Includes provisional contacts in tables and maps. Score comes from the manual scoreboard.</small>')+
-  '<div class="coach-metrics">'+attackMetrics+'</div>'+
-  poorSummary+rotationReport(filter)+tr('<h3>Statystyki drużynowe</h3><div class="tablescroll">','<h3>Team statistics</h3><div class="tablescroll">')+copyTable('teamSummary')+'</div>'+
-  $('participation').innerHTML+tr('<h3>Statystyki zawodników</h3><div class="tablescroll">','<h3>Player statistics</h3><div class="tablescroll">')+copyTable('summary')+'</div>'+
-  tr('<small>W bloku grupowym N oznacza udział. Punkt indywidualny otrzymuje ustalony autor.</small>','<small>For group blocks N counts participation. Only the credited blocker gets the point.</small>')+
-  tr('<h3 class="map-start">Rozkład ataków według strefy</h3><small>Udział w zapisanych atakach ze znaną strefą wykonania. Przybliżenie rozkładu wystaw.</small>','<h3 class="map-start">Attack origins by zone</h3><small>Share of attacks with a known origin. An estimate of set distribution.</small>')+
-  $('distribution').innerHTML+tr('<h3>Mapy kierunków ataku i zagrywki</h3><small>Kierunki oczekujące na przypisanie lub akceptację zagrania: ','<h3>Attack and serve targets</h3><small>Directions awaiting a link or play confirmation: ')+uncountedDirections+'</small>'+$('directionMaps').innerHTML;
+  '<div class="reportHead"><h2 id="coachTitle">'+tr('Raport trenera','Coach report')+'</h2><strong>'+esc(title)+'</strong><span>'+esc(scope)+'</span></div>'+
+  '<h3>'+tr('Wynik','Scoreboard')+'</h3>'+scoreTable+
+  '<div class="coach-metrics">'+metricCards+'</div>'+
+  '<small class="coverage">'+coverage+(note?' · '+note:'')+'</small>'+
+  poorSummary+rotation+
+  '<h3 class="detailHeading">'+tr('Statystyki drużynowe','Team statistics')+'</h3><div class="tablescroll">'+copyTable('teamSummary')+'</div>'+
+  '<div class="detailStart'+(separate?' newPage':'')+'"></div>'+errors+$('participation').innerHTML+
+  '<h3>'+tr('Statystyki zawodników','Player statistics')+'</h3><div class="tablescroll">'+copyTable('summary')+'</div>'+
+  '<small>'+tr('N oznacza liczbę prób. W bloku grupowym każdy ma udział, a punkt otrzymuje ustalony autor.','N counts attempts. Each blocker gets a participation, only the credited blocker gets the point.')+'</small>'+
+  (hasOrigins?'<h3 class="map-start">'+mapTitles[0]+'</h3><small>'+tr('Udział w atakach ze znaną strefą wykonania oraz punkty z ataku.','Share of attacks with a known origin and kills from each zone.')+'</small>'+
+  $('distribution').innerHTML:'')+
+  (hasTargets||uncountedDirections?'<h3 class="'+(!hasOrigins&&hasTargets?'map-start':'')+'">'+mapTitles[1]+'</h3><small>'+tr('Kierunki bez przypisania lub potwierdzenia zagrania · ','Directions awaiting a link or play confirmation · ')+uncountedDirections+'</small>'+(hasTargets?$('directionMaps').innerHTML:''):'');
+ buildSlides({stats,filter,scores,title,scope,coverage,note,poorSummary});
  $('coachDialog').showModal();$('coachDialog').scrollTop=0;
 }
 $('openCoachReport').onclick=async()=>{
@@ -940,7 +989,7 @@ $('printCoachReport').onclick=()=>window.print();
 $('log').addEventListener('click',e=>{const b=e.target.closest('button[data-act]'),a=b?.closest('article');if(!a)return;const entry=db.entries.find(x=>x.id===a.dataset.id);if(!entry)return;
  if(b.dataset.act==='sample'){const url=URL.createObjectURL(new Blob([JSON.stringify({strokes:entry.strokes,suggested:entry.suggested,code:entry.code},null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='probka-pisma.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return;}
  if(b.dataset.act==='suggest'){const input=a.querySelector('input');input.value=b.dataset.code;input.focus();return;}if(b.dataset.act==='remove'){if(!confirm(tr('Usunąć notatkę ze statystyk? Oryginalny zapis pozostanie w kopii.','Remove note from stats? Original stays in the backup.')))return;entry.state='deleted';Ink.forget(db.templates,entry.id);jobs.delete(entry.id);}
- else{const batch=Ink.parseBatch(a.querySelector('input').value);if(!batch){alert(tr('Kod nieznany. Przykłady: 13+, 13-set, 9V, 10S!, 12,8B+.','Unknown code. Examples: 13+, 13-set, 9V, 10S!, 12,8B+.'));return;}
+ else{const batch=Ink.parseBatch(a.querySelector('input').value);if(!batch){alert(tr('Kod nieznany. Przykłady: 10E, 13+, 13-set, 9V, 10S!, 12,8B+.','Unknown code. Examples: 10E, 13+, 13-set, 9V, 10S!, 12,8B+.'));return;}
  const roster=db.rosters[entry.side]||[];if(roster.length&&batch.some(x=>x.parsed.members.some(n=>!roster.includes(n)))){alert(tr('Numer spoza zapisanej kadry. Popraw kod lub kadrę.','Number outside roster. Correct the code or roster.'));return;}
  const nextCode=batch.map(x=>x.code).join(';');const corrected=batch.length===1&&nextCode!==(entry.code||entry.suggested);if(entry.code!==nextCode){entry.credits={};Ink.forget(db.templates,entry.id);}entry.code=nextCode;entry.parsed=batch.length===1?batch[0].parsed:null;entry.state='verified';jobs.delete(entry.id);if(corrected&&entry.strokes.length)Ink.teach(db.templates,nextCode,entry.strokes,entry.id);}
  entry.rev=(entry.rev||0)+1;save();renderReport();updateLearning();
@@ -1030,7 +1079,7 @@ $('retry').onclick=()=>{if(!worker){alert(tr('Silnik rozpoznawania nie działa. 
 $('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if((db.fixture&&!our.length)||our.includes(null)||opp.includes(null)){alert(tr('Podaj numery oddzielone przecinkiem.','Enter comma-separated numbers.'));return;}if(!validRotation(db.rotation,our)){alert(rotationError(db.rotation));return;}db.rosters={our,opp};updateQuick();save();renderReport();for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);};
 $('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','target_zone','members','credit','skill','grade','poor_set','code','time','status','rotation'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.targetZone??'',e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time,e.state,e.rotation??''])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 function flushAll(){if(active||blocked)return false;Object.keys(db.drafts).forEach(flush);renderReport();return Object.keys(db.drafts).length===0;}
-document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,rotation:db.rotation,time:new Date().toISOString()});db.rotation=afterRally(db.rotation,side);db.score[side]++;save();renderReport();});
+document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,score:[...db.score],rotation:db.rotation,time:new Date().toISOString()});db.rotation=afterRally(db.rotation,side);db.score[side]++;save();renderReport();});
 $('flush').onclick=flushAll;
 $('resetLearning').onclick=()=>{if(confirm(tr('Usunąć wyuczone wzorce? Notatki i raport pozostaną.','Clear samples? Notes and report will remain.'))){db.templates={};save();renderReport();updateLearning();}};
 function matchLabel(fixture){
@@ -1077,7 +1126,7 @@ $('matchForm').onsubmit=e=>{
  }
  loadMatch(BASE+':match:'+uid(),{schema:2,policy:preferences.policy,rotation,startRotation:rotation,fixture,rosters,players:team.players.filter(p=>rosters.our.includes(p.number)&&(!team.name||fixture.home===team.name)),set:1,score:[0,0],points:[]});
 };
-</script><script src="home.js?v=72"></script><script src="rotation.js?v=72"></script><script src="match-actions.js?v=72"></script><script src="profile.js?v=72"></script><script src="help.js?v=72"></script><script src="report.js"></script><script>
+</script><script src="home.js?v=80"></script><script src="rotation.js?v=80"></script><script src="match-actions.js?v=80"></script><script src="profile.js?v=80"></script><script src="help.js?v=80"></script><script src="live.js?v=80"></script><script src="report.js?v=80"></script><script>
 recover();
 if(!blocked){
  if(!['match','safe','manual'].includes(db.policy)){
@@ -1103,7 +1152,7 @@ $('renameTeam').onsubmit=event=>{
 };
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0072');
+  const ready=await caches.has('volley-tactics-ink-0080');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }

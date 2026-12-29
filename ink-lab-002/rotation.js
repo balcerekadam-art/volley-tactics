@@ -166,43 +166,133 @@ function drawRotation(){
  $('liberoStatus').textContent=r?.libero?liberoStatus(r):'';
  drawActions();
 }
+// Final scores are independent of the tracked rally sample. Old exports only
+// have rally logs, so reconstruct those sets until a saved score is available.
+function matchScores(){
+ const scores=new Map();
+ for(const p of db.points){
+  if(!scores.has(p.set))scores.set(p.set,[0,0]);
+  scores.get(p.set)[p.side]++;
+ }
+ for(const item of [...db.entries,...db.actions]){
+  if(!scores.has(item.set))scores.set(item.set,[0,0]);
+ }
+ for(const [set,score] of Object.entries(db.finalScores))scores.set(Number(set),score);
+ scores.set(db.set,db.score);
+ return [...scores].sort(([a],[b])=>a-b);
+}
+function lastClosedSet(){
+ return Math.max(0,...matchScores().map(([n])=>n).filter(n=>n<db.set),...Object.keys(db.starts).map(Number));
+}
+function renumberSet(number){
+ const old=db.set;
+ if(old===number)return;
+ for(const entry of db.entries){
+  if(entry.set===old){entry.set=number;entry.rev++;}
+ }
+ for(const item of [...db.points,...db.actions])if(item.set===old)item.set=number;
+ db.set=number;
+ if($('setFilter').value===String(old))$('setFilter').replaceChildren(new Option(number,number));
+}
+function updateMatchControls(){
+ const closed=db.setEnded;
+ for(const el of document.querySelectorAll('[data-point],#undoPoint,#subButton,#timeoutButton,#quickMode,#penMode'))el.disabled=closed;
+ $('court').classList.toggle('closed',closed);
+ $('court').setAttribute('aria-disabled',String(closed));
+ $('setBreak').hidden=!closed;
+ $('entryMode').hidden=closed;
+ $('nextSet').disabled=db.set>=1000;
+ $('set').textContent=tr('Set ','Set ')+db.set+'  ·  '+tr('Korekta','Edit');
+}
 function editRotation(next){
  if(!flushAll())return;
  const initial=db.startRotation||db.rotation;
  const r=next&&initial?{...initial,serving:!initial.serving}:db.rotation;
- $('rotationTitle').textContent=next?tr('Nowy set','New set')+' · '+(db.set+1):tr('Korekta ustawienia','Adjust lineup');
- $('rotationHint').textContent=next?tr('Sprawdź szóstkę i pierwszą zagrywkę przed startem.','Check the starting six and first serve before starting.'):tr('Aby zapisać zmianę zawodnika, użyj ZM.','Use SUB to record a substitution.');
+ const dialog=$('rotationDialog');
+ $('rotationTitle').textContent=next?tr('Nowy set','New set')+' · '+(db.set+1):tr('Kontrola meczu','Match controls');
+ $('rotationHint').textContent=next?tr('Sprawdź szóstkę i pierwszą zagrywkę przed startem.','Check the starting six and first serve before starting.'):
+  tr('Korekta wyniku nie zmienia zapisanych akcji. Zmianę zawodnika zapisz przez ZM.','Edits keep recorded rallies intact. Use SUB for substitutions.');
+ $('scoreEditor').hidden=next;
+ $('editHomeName').textContent=sideName('our');
+ $('editAwayName').textContent=db.fixture?.opponent||sideName('opp');
+ $('editHome').value=db.score[0];
+ $('editAway').value=db.score[1];
+ $('editSet').value=db.set;
+ $('editSet').min=lastClosedSet()+1;
+ $('endSet').hidden=next;
+ $('endSet').textContent=db.setEnded?tr('Wznów set','Reopen set'):tr('Zakończ set','End set');
+ $('advanceSet').hidden=next||db.set>=1000;
+ $('advanceSet').textContent=db.setEnded?tr('Nowy set →','New set →'):tr('Zakończ i przejdź dalej →','End and set up next →');
  setupRotation($('liveRotation'),db.rosters.our,db.players||[],r);
  $('rotationError').textContent='';
  $('rotationSave').textContent=next?tr('Rozpocznij set','Start set'):tr('Zastosuj','Apply');
- $('rotationSave').onclick=()=>{
-  const value=readRotation($('liveRotation'));
-  if(!validRotation(value,db.rosters.our)){$('rotationError').textContent=rotationError(value);return;}
+ function commit(closeSet){
+  let value=readRotation($('liveRotation'));
+  if(!validRotation(value,db.rosters.our)){$('rotationError').textContent=rotationError(value);return false;}
   if(next){
    if(db.startRotation)db.starts[db.set]=db.startRotation;
+   db.finalScores[db.set]=[...db.score];
    db.set++;
    db.score=[0,0];
+   db.setEnded=false;
    $('setFilter').value='';
    db.startRotation=value;
-  }else if(!db.score.some(Boolean)&&!db.actions.some(a=>a.set===db.set)){
-   db.startRotation=value;
-  }else if(JSON.stringify(db.rotation)!==JSON.stringify(value)){
-   recordAction('adjust','our',{before:db.rotation||null,after:value});
+  }else{
+   if(!$('editSet').checkValidity()){
+    $('rotationError').textContent=tr('Wybierz numer seta po ostatnim zakończonym secie. Minimum ','Choose a set after the last completed set. Minimum ')+$('editSet').min;
+    return false;
+   }
+   if(!$('editHome').checkValidity()||!$('editAway').checkValidity()){
+    $('rotationError').textContent=tr('Wpisz wyniki od 0 do 999.','Enter scores from 0 to 999.');
+    return false;
+   }
+   const number=$('editSet').valueAsNumber;
+   const score=[$('editHome').valueAsNumber,$('editAway').valueAsNumber];
+   const beforeSet=db.set,beforeScore=db.score;
+   // Editing just the scoreboard must preserve temporary libero absences.
+   const formation=rot=>rot&&[...rot.slots,rot.zone,rot.serving,rot.libero?.number,...(rot.libero?.targets||[])].join('|');
+   const moved=formation(value)!==formation(db.rotation||null);
+   if(!moved)value=db.rotation||null;
+   const corrected=number!==db.set||score.some((n,i)=>n!==db.score[i]);
+   if(corrected){
+    renumberSet(number);
+    db.score=score;
+    recordAction('correction','our',{beforeScore,beforeSet,before:db.rotation||null,after:value});
+   }else if(!db.score.some(Boolean)&&!db.actions.some(a=>a.set===db.set)&&!db.points.some(p=>p.set===db.set)){
+    db.startRotation=value;
+   }else if(moved){
+    recordAction('adjust','our',{before:db.rotation||null,after:value});
+   }
+   db.setEnded=closeSet;
   }
   db.rotation=value;
-  $('rotationDialog').close();
-  save();renderReport();
+  renderReport();
+  if(!save()){
+   $('rotationError').textContent=tr('Brak miejsca na zapis. Pobierz kopię meczu.','Storage full. Download a match backup.');
+   dialog.close();
+   return false;
+  }
+  dialog.close();
+  return true;
+ }
+ $('rotationSave').onclick=()=>commit(db.setEnded);
+ $('endSet').onclick=()=>commit(!db.setEnded);
+ $('advanceSet').onclick=()=>{
+  if($('editSet').valueAsNumber>=1000){$('rotationError').textContent=tr('Osiągnięto limit setów.','Set limit reached.');return;}
+  if(commit(true))editRotation(true);
  };
- $('rotationDialog').showModal();
+ dialog.showModal();
+ dialog.scrollTop=0;
 }
-$('rotationButton').onclick=()=>editRotation(false);
-$('nextSet').onclick=()=>editRotation(true);
+$('set').onclick=$('rotationButton').onclick=()=>editRotation(false);
+$('nextSet').onclick=$('startNext').onclick=()=>editRotation(true);
+$('reopenSet').onclick=()=>{db.setEnded=false;save();renderReport();};
 $('rotationCancel').onclick=()=>$('rotationDialog').close();
 
 function rotationReport(filter){
  const rallies=db.points.filter(p=>!filter.set||p.set===filter.set);
  const tracked=rallies.filter(p=>p.rotation);
- const heading='<h3>'+tr('Rotacje drużyny','Team rotations')+'</h3>';
+ const heading='<h3 class="rotationHead">'+tr('Rotacje drużyny','Team rotations')+'</h3>';
  if(!tracked.length)return heading+'<p>'+tr('Brak akcji z rotacją. Włącz ją obok wyniku.','No tracked rallies. Enable rotations next to the score.')+'</p>';
  const groups=Array.from({length:6},(_,i)=>{
   const points=tracked.filter(p=>p.rotation.zone===i+1);
@@ -218,6 +308,6 @@ function rotationReport(filter){
  const ranks=value=>ordered.filter(g=>g.rate===value).map(g=>g.r+' ('+g.win+'/'+g.points.length+')').join(', ')+' · '+percentage(value);
  const highlights=best>worst?'<p>'+tr('Najwyższy % wygranych','Highest win rate')+' '+ranks(best)+'  /  '+tr('najniższy','lowest')+' '+ranks(worst)+'</p>':'';
  return heading+'<small>'+tr('Akcje z rotacją','Tracked rallies')+' '+tracked.length+'/'+rallies.length+' · '+tr('R = strefa rozgrywającego na początku akcji. W nawiasach liczba akcji.','R = setter zone at rally start. Rally counts in brackets.')+'</small>'+
-  highlights+'<div class="tablescroll"><table><thead><tr><th>R</th><th>N</th><th>+/−</th><th>Δ</th><th>'+tr('Wygrane','Won')+'</th><th>'+tr('Przyjęcie','Receiving')+'</th><th>'+tr('Zagrywka','Serving')+'</th></tr></thead><tbody>'+
+  highlights+'<div class="tablescroll"><table class="rotationTable"><thead><tr><th>R</th><th>N</th><th>+/−</th><th>Δ</th><th>'+tr('Wygrane','Won')+'</th><th>'+tr('Przyjęcie','Receiving')+'</th><th>'+tr('Zagrywka','Serving')+'</th></tr></thead><tbody>'+
   groups.map(g=>'<tr><th>'+g.r+'</th><td>'+g.points.length+'</td><td>'+g.win+' / '+g.loss+'</td><td>'+(g.win-g.loss)+'</td><td>'+(g.points.length?percentage(g.rate):'—')+'</td><td>'+rate(g.points.filter(p=>!p.rotation.serving))+'</td><td>'+rate(g.points.filter(p=>p.rotation.serving))+'</td></tr>').join('')+'</tbody></table></div>';
 }

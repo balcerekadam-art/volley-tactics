@@ -1,11 +1,12 @@
 const Ink=(()=>{
-const skills={A:'Atak',B:'Blok',D:'Obrona',R:'Przyjęcie',S:'Zagrywka'};
+const skills={E:'Błąd osobisty',A:'Atak',B:'Blok',D:'Obrona',R:'Przyjęcie',S:'Zagrywka'};
 const alphabet='0123456789ABDRSVET+-,=!';
 const norm=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
 function parse(raw){
  const s=norm(raw);let m=s.match(/^(\d{1,3})A?([+=-])S(?:ET)?$/);
  const single=(n,skill,grade,poorSet=false)=>({number:String(Number(n)),members:[String(Number(n))],credit:String(Number(n)),skill,grade,poorSet});
  if(m)return single(m[1],'A',m[2],true);
+ m=s.match(/^(\d{1,3})E$/);if(m)return single(m[1],'E','-');
  m=s.match(/^(\d{1,3})(?:R)?V$/);if(m)return single(m[1],'R','ov');
  m=s.match(/^(\d{1,3}(?:,\d{1,3}){1,2})B([+=-])$/);
  if(m){const members=m[1].split(',').map(n=>String(Number(n)));if(new Set(members).size!==members.length)return null;return {number:null,members,credit:null,skill:'B',grade:m[2],poorSet:false};}
@@ -234,7 +235,7 @@ function legacyRead(strokes,templates,roster,aspect){
 
 // The same worker also runs the local profile audit. Model loading is shared
 // by all notes, including replays started before the first load completes.
-const model=typeof WorkerGlobalScope==='undefined'?null:import('./read-code.js?v=9').catch(()=>null);
+const model=typeof WorkerGlobalScope==='undefined'?null:import('./read-code.js?v=80').catch(()=>null);
 self.onmessage=async e=>{
  const {id,job,strokes,templates,roster,type,aspect=1}=e.data;
  try{

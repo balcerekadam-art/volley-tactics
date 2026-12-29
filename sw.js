@@ -1,8 +1,8 @@
-const CACHE = 'volley-tactics-ink-0072';
+const CACHE = 'volley-tactics-ink-0080';
 const assets = [
-  ...['theme.css?v=72','language.js?v=72','profile.js?v=72','rotation.js?v=72','match-actions.js?v=72','report.js','help.js?v=72',
+  ...['match.css?v=80','live.js?v=80','theme.css?v=80','language.js?v=80','profile.js?v=80','rotation.js?v=80','match-actions.js?v=80','report.js?v=80','help.js?v=80',
       'pdf/pdfmake.min.js','pdf/vfs_fonts.js'].map(name=>'./ink-lab-002/'+name),
-  './ink-lab-002/home.css', './ink-lab-002/home.js?v=72', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
+  './ink-lab-002/home.css', './ink-lab-002/home.js?v=80', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
   './ink-lab-002/millirec/cnn-web.js',
   './ink-lab-002/millirec/cnn-web.wasm',
   './ink-lab-002/millirec/core.js',
@@ -16,9 +16,9 @@ const assets = [
   './ink-lab-002/millirec/options/digits/digits-base.q4.bin',
   './ink-lab-002/millirec/options/digits/digits-tiny.bin',
   './ink-lab-002/millirec/options/digits/digits-tiny.head.bin',
-  './ink-lab-002/read-code.js?v=9',
+  './ink-lab-002/read-code.js?v=80',
 './', './index.html', './classic.html', './ink-lab-002/', './ink-lab-002/index.html',
-  './ink-lab-002/recogniser-0022.js?v=9', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+  './ink-lab-002/recogniser-0022.js?v=80', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(assets)).then(() => self.skipWaiting())
 ));
@@ -29,5 +29,5 @@ self.addEventListener('activate', event => event.waitUntil(
 self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
-  event.respondWith(fetch(request).catch(() => caches.match(request)));
+  event.respondWith(fetch(request).catch(() => caches.match(request,{ignoreSearch:request.mode==='navigate'})));
 });

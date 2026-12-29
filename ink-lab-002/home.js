@@ -253,7 +253,7 @@ function validateMatch(data){
  const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id);
  check(data?.schema===2&&validSet(data.set)&&validScore(data.score)&&Array.isArray(data.entries));
  check(['our','opp'].every(side=>Array.isArray(data.rosters?.[side])&&data.rosters[side].every(number)));
- check(Array.isArray(data.points)&&data.points.every(p=>validSet(p.set)&&p.set<=data.set&&[0,1].includes(p.side)));
+ check(Array.isArray(data.points)&&data.points.every(p=>validSet(p.set)&&p.set<=data.set&&(p.score==null||validScore(p.score))&&[0,1].includes(p.side)));
  if(data.fixture)check(validShortName(data.fixture.shortName)&&typeof data.fixture.home==='string'&&typeof data.fixture.opponent==='string'&&
   typeof data.fixture.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.fixture.date));
  if(data.players)check(Array.isArray(data.players)&&data.players.every(p=>number(p.number)&&
@@ -263,11 +263,21 @@ function validateMatch(data){
   check(data.starts&&typeof data.starts==='object'&&!Array.isArray(data.starts));
   for(const [set,r] of Object.entries(data.starts))check(validSet(Number(set))&&Number(set)<data.set&&validRotation(r));
  }
+ if(data.setEnded!==undefined)check(typeof data.setEnded==='boolean');
+ if(data.finalScores!==undefined){
+  check(data.finalScores&&typeof data.finalScores==='object'&&!Array.isArray(data.finalScores));
+  for(const [n,score] of Object.entries(data.finalScores))check(validSet(Number(n))&&Number(n)<data.set&&validScore(score));
+ }
  if(data.actions!==undefined){
   check(Array.isArray(data.actions));
   for(const a of data.actions){
    check(validSet(a.set)&&a.set<=data.set&&validScore(a.score)&&['our','opp'].includes(a.side));
-   check(['sub','timeout','adjust'].includes(a.kind)&&validRotation(a.before)&&validRotation(a.after));
+   check(['sub','timeout','adjust','correction'].includes(a.kind)&&validRotation(a.before)&&validRotation(a.after));
+   if(a.kind==='correction'){
+    check(validScore(a.beforeScore)&&validSet(a.beforeSet));
+    if(a.set===data.set)check(![...data.actions,...data.entries,...data.points].some(e=>e.set<data.set&&e.set>=a.beforeSet)&&
+     !Object.keys({...data.finalScores,...data.starts}).some(n=>Number(n)>=a.beforeSet));
+   }
    if(a.kind==='sub')check(number(a.out)&&number(a.incoming)&&a.out!==a.incoming);
   }
  }
@@ -304,11 +314,11 @@ $('importFile').onchange=async event=>{
   const data=JSON.parse(await file.text());
   validateMatch(data);
   if(active||!save())throw Error(tr('Nie można zapisać bieżącego meczu.','Could not save current match.'));
-  const {fixture,players,set,score,rosters,points,rotation,startRotation,actions=[],starts={},policy}=data;
+  const {fixture,players,set,score,rosters,points,rotation,startRotation,actions=[],starts={},finalScores={},setEnded=false,policy}=data;
   // Write into a new match and publish its index only once every note is saved.
   for(const entry of data.entries)localStorage.setItem(id+':event:'+entry.id,JSON.stringify(entry));
   localStorage.setItem(id+':drafts',JSON.stringify(data.drafts||{}));
-  localStorage.setItem(id+':meta',JSON.stringify({schema:2,fixture,players,set,score,rosters,points,rotation,startRotation,actions,starts,policy,imported:true,hasData:true}));
+  localStorage.setItem(id+':meta',JSON.stringify({schema:2,fixture,players,set,score,rosters,points,rotation,startRotation,actions,starts,finalScores,setEnded,policy,imported:true,hasData:true}));
   localStorage.setItem(currentKey,id);
  }catch(error){
   for(const k of Object.keys(localStorage))if(k.startsWith(id+':'))localStorage.removeItem(k);

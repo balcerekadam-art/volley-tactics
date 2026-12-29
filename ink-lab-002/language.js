@@ -6,6 +6,9 @@ const tr=(pl,en)=>language==='en'?en:pl;
 // Translate static markup before user data is inserted. Keep position IDs in
 // their original form so both languages read the same roster files.
 const english={
+ "Statystyki":"Stats", "Zawodnicy":"Players", "Notatki":"Notes", "Mapy":"Maps",
+ "Wznów set":"Reopen set", "Set zakończony":"Set ended", "Prezentuj":"Present",
+ "Poprzedni slajd":"Previous slide", "Następny slajd":"Next slide",
  "Przerwa":"Timeout",
  "Zmiana":"Substitution",
  "Schodzi":"Out",

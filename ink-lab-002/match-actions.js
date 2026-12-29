@@ -1,22 +1,27 @@
 // Actions happen between rallies. A score identifies the boundary within a set.
 // Before/after snapshots let undo restore the formation without replaying a set.
 function actionLabel(kind){
+ if(kind==='correction')return tr('Korekta','Correction');
  if(kind==='timeout')return tr('T','TO');
  if(kind==='sub')return tr('ZM','SUB');
  return tr('Ustawienie','Lineup');
 }
 function latestAction(){
  const last=db.actions.at(-1);
- return last?.set===db.set&&last.score.every((n,i)=>n===db.score[i])?last:null;
+ return last?.set===db.set&&(last.pointCount==null||last.pointCount===db.points.length)&&last.score.every((n,i)=>n===db.score[i])?last:null;
 }
 function recordAction(kind,side,fields={}){
- db.actions.push({kind,side,set:db.set,score:[...db.score],time:new Date().toISOString(),...fields});
+ db.actions.push({kind,side,pointCount:db.points.length,set:db.set,score:[...db.score],time:new Date().toISOString(),...fields});
 }
 function undoLast(){
  if(!flushAll())return;
  const event=latestAction();
  if(event){
   db.actions.pop();
+  if(event.kind==='correction'){
+   renumberSet(event.beforeSet);
+   db.score=event.beforeScore;
+  }
   if(Object.hasOwn(event,'before'))db.rotation=event.before;
  }else{
   const i=db.points.findLastIndex(p=>p.set===db.set);
@@ -37,6 +42,7 @@ function undoLast(){
  renderReport();
 }
 function actionText(a){
+ if(a.kind==='correction')return actionLabel(a.kind)+' · '+a.beforeScore.join(':')+' → '+a.score.join(':');
  const team=sideName(a.side);
  const players=a.kind==='sub'?' · #'+a.out+' → #'+a.incoming:'';
  return actionLabel(a.kind)+' · '+team+players;
@@ -184,7 +190,7 @@ function playerAppearances(events,filter){
  }
  const scores=new Map();
  for(const point of db.points){
-  const score=scores.get(point.set)||[0,0];
+  const score=point.score||scores.get(point.set)||[0,0];
   for(const n of onCourt(point.rotation)){
    const row=add(point.set,'our',n,score,n===point.rotation.libero?.number?'L':tr('Na boisku','On court'));
    if(row){
@@ -213,7 +219,7 @@ function detailTable(title,labels,rows,cls){
  return '<h3>'+title+'</h3><div class="tablescroll"><table class="'+cls+'"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div>';
 }
 function participationReport(rows,filter){
- const actions=db.actions.filter(a=>(!filter.set||filter.set===a.set)&&(!filter.side||filter.side===a.side));
+ const actions=db.actions.filter(a=>['timeout','sub'].includes(a.kind)&&(!filter.set||filter.set===a.set)&&(!filter.side||filter.side===a.side));
  // Sum the rally counts before calculating the match percentage. Short
  // appearances must not carry the same weight as a full set.
  const totals=new Map();
@@ -226,7 +232,7 @@ function participationReport(rows,filter){
    total.won+=row.won;
   }else totals.set(key,{...row});
  }
- const singleSet=!!filter.set||db.set===1;
+ const singleSet=!!filter.set||matchScores().length===1;
  const headers=[tr('Zawodnik','Player')];
  if(singleSet)headers.push(tr('Pierwszy zapis','First recorded'));
  headers.push(tr('Akcje','Rallies'),tr('Wygr. / przegr.','Won / lost'),tr('Bilans','Net'),tr('Wygrane %','Win %'));

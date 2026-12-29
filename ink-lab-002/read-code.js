@@ -58,13 +58,46 @@ function takeRating(lines) {
  return '';
 }
 
+// Look for a distinct, full-height E before removing the rating. Its final
+// bar alone otherwise looks like a minus and two bars look like an equals.
+async function takeError(lines){
+ for(let count=Math.min(4,lines.length-1);count>=1;count--){
+  const tail=lines.slice(-count), box=bounds(tail.flat());
+  const jersey=bounds(lines.slice(0,-count).flat());
+  if(!box.h||!jersey.h||box.left<jersey.right-.06*box.h||
+     box.h<.52*jersey.h||box.h>1.8*jersey.h||box.w<.18*box.h||box.w>1.25*box.h)continue;
+  const bars=[];
+  let stem=false;
+  for(const line of tail){
+   for(let i=1;i<line.length;i++){
+    const a=line[i-1],b=line[i];
+    if(Math.abs(b.x-a.x)>1.4*Math.abs(b.y-a.y))bars.push([a,b]);
+    if(Math.max(a.x,b.x)<box.left+.36*box.w&&Math.abs(b.y-a.y)>Math.abs(b.x-a.x))stem=true;
+   }
+  }
+  const arms=[0,.5,1].every(y=>bars.some(pair=>pair.some(p=>
+   Math.abs((p.y-box.top)/box.h-y)<.2&&p.x>box.left+.48*box.w)));
+  if(!arms||!stem)continue;
+  const vote=await mixed.recognize(tail,{only:'EABDRS23568'});
+  if(vote?.[0]?.char==='E'||(count>=2&&tail.some(line=>{
+   const b=bounds(line);
+   return b.h>.75*box.h&&b.w<.35*box.w&&b.left<box.left+.2*box.w;
+  }))){
+   lines.splice(-count);
+   return true;
+  }
+ }
+ return false;
+}
+
 export async function readCode(strokes,aspect,roster,parse) {
  if(strokes.length>20)return null;
  const lines=strokes.filter(line=>line.length).map(line=>line.map(([x,y])=>({x:x*aspect*100,y:y*100})));
  // The S *after* a rating describes set quality. An S before it
  // is still a serve. Require a rating between the jersey and the S.
+ const personal=await takeError(lines);
  let suffix='';
- if(lines.length>=3){
+ if(!personal&&lines.length>=3){
   const prefix=lines.slice(0,-1), tail=lines.at(-1), box=bounds(tail);
   const rating=takeRating(prefix);
   if(['+','=','-'].includes(rating)&&box.h>0&&box.w>.14*box.h&&
@@ -80,7 +113,7 @@ export async function readCode(strokes,aspect,roster,parse) {
    }
   }
  }
- const grade=takeRating(lines);
+ const grade=personal?'E':takeRating(lines);
  if(!grade)return null;
  let agreement=true;
  const scale=Math.max(...lines.map(line=>bounds(line).h));
@@ -103,7 +136,7 @@ export async function readCode(strokes,aspect,roster,parse) {
   let readings;
   if(index>0&&index<groups.length-2&&separator(group)){
    readings=[{char:',',prob:1}];
-  }else if(index===groups.length-1&&index>0){
+  }else if(!personal&&index===groups.length-1&&index>0){
    if(grouped){
     readings=[{char:'B',prob:1}];
    }else if(receptionShape(group)){

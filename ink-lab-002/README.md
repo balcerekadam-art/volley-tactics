@@ -78,3 +78,12 @@ Choose PL or EN and open Help for the code guide. Save the roster and personal d
 - The report supports printing and direct offline PDF generation. Orange courts show zone aggregates. The downloadable version embeds Roboto fonts and vector courts.
 
 From the repository root with the app on localhost:3000 run node tests/ink-recognition.cjs, python3 tests/ink-strokes.py and python3 tests/ink-match.py. Browser checks use Playwright, Chromium and pdftotext. Synthetic strokes test the worker, while on-device accuracy still depends on the writer and stylus.
+
+### Ink Scout 008.0
+
+- The orange writing court keeps the same twelve input regions. The sidebar opens with team statistics and remembers the last panel on this device. A pending-count badge links to Notes.
+- Write a number followed by a capital E, for example 10E. Each entry counts as a personal error and adds one to that side’s individual errors. The scoreboard stays manual. The E total excludes attack and serve errors.
+- Tap Edit beside the score to correct the score, set number, serve or formation. Renumbering moves all current-set records together. Previous sets are protected. Score adjustments never generate synthetic rallies. End set pauses play and can be reversed until the next set starts. JSON files retain corrected scores, original rally snapshots and the pause state.
+- Coach report uses the current team and set filters. Present supports swipes, buttons and keyboard navigation. Print and Download PDF work offline.
+
+Additional offline tests from the project root on localhost:3000 run with `python3 tests/ink-rotation.py` and `python3 tests/ink-courtside.py`.
