@@ -181,7 +181,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 <dialog id="matchDialog" aria-label="Ink Scout">
  <div class="shell" tabindex="-1" autofocus>
   <nav>
-   <button class="wordmark" data-page="home"><img src="../icon-192.png" width="36" height="36" alt="">INK<span>SCOUT</span></button>
+   <button class="wordmark" data-page="home"><img src="inkscout-mark.png" width="36" height="36" alt="">INK<span>SCOUT</span></button>
    <div class="tabs">
     <button data-page="home">Start</button>
     <button data-page="team">Drużyna</button>
@@ -1024,7 +1024,7 @@ if(!blocked){
 $('fixture').textContent=matchLabel(db.fixture);
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0063');
+  const ready=await caches.has('volley-tactics-ink-0064');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }
