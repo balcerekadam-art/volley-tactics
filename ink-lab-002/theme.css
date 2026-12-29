@@ -96,3 +96,56 @@ button:disabled{opacity:.55}
 .shell .wordmark img{display:block;border-radius:8px;margin-right:8px}
 .hero-logo{display:block;width:min(100%,760px);height:auto;border-radius:10px}
 .hero #subtitle{margin-top:16px}
+
+/* Rotation and bench controls */
+#matchTools{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.benchActions{flex:1;min-width:0;text-align:center}
+.benchActions>div,.pickTeam,#subFields,.coverOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.benchActions button{padding:7px 3px;line-height:1.2}
+.benchActions b{font-size:17px}
+.benchActions small{display:block;font-size:12px;font-variant-numeric:tabular-nums}
+#counterHint{margin-top:5px}
+#liberoStatus{display:block;color:white;font-size:13px;margin-top:3px}
+#liberoStatus:empty,#lastAction:empty,#actionError:empty,#subHint:empty{display:none}
+#lastAction{font-weight:600;letter-spacing:.02em}
+#wheel{position:relative;flex:none;width:130px;height:110px;border:0;background:transparent;padding:0}
+#wheel::before{content:"";position:absolute;inset:10px 12px;border:2px solid #67676e;border-radius:50%}
+#wheel b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:white;font-size:16px}
+.wheelSlot{position:absolute;border-radius:50%;width:36px;height:36px;display:grid;align-content:center;justify-content:center;line-height:1.05;font-size:14px;font-weight:750;background:#313137;border:1px solid #66666f;font-variant-numeric:tabular-nums}
+.wheelSlot small{font-size:10px;color:#ceced4}
+.wheelSlot[data-zone="4"]{left:1px;top:14px}
+.wheelSlot[data-zone="3"]{left:47px;top:0}
+.wheelSlot[data-zone="2"]{right:1px;top:14px}
+.wheelSlot[data-zone="1"]{right:1px;bottom:14px}
+.wheelSlot[data-zone="6"]{left:47px;bottom:0}
+.wheelSlot[data-zone="5"]{left:1px;bottom:14px}
+.wheelSlot.serving,.pickTeam button[aria-pressed=true]{background:#c6142c;border-color:#ff5463}
+.wheelSlot.serving small{color:white}
+.wheelSlot.libero{background:#fff;border-color:#fff;color:#16161a;font-size:12px}
+.wheelSlot.libero small{color:#ae1124}
+.coverOptions{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0}
+.coverOptions select,#subFields select,#subFields input{display:block;width:100%;margin-top:4px}
+.rotationFields .toolbar button{min-width:44px;font-size:21px}
+#actionDialog{width:min(450px,94vw);padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:white}
+#actionDialog::backdrop{background:#000b}
+#actionDialog h2{font-size:19px}
+#actionDialog .toolbar{margin:18px 0 0}
+#actionDialog button{flex:1;font-size:14px}
+.pickTeam{margin:16px 0}
+#subFields label,.coverOptions label{font-size:14px;color:#dcdee5}
+#subFields select,#subFields input{font-size:16px;border:1px solid #52525b;border-radius:8px;background:#09090b;color:white;padding:10px;min-height:44px}
+#subHint{grid-column:span 2;line-height:1.5}
+#actionError{color:#ffabb2;margin:8px 0}
+#participation h3{margin:10px 0;font-size:15px}
+#participation table{margin-bottom:10px}
+@media(max-width:900px){
+ #matchTools{gap:6px}
+ .benchActions>div{gap:4px}
+ .benchActions b{font-size:15px}
+}
+@media(max-width:760px){
+ #matchTools{margin-bottom:8px}
+ #lastAction{display:block;margin:6px 0}
+ .coverOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .coverOptions label:first-child{grid-column:span 2}
+}

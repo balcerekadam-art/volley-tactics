@@ -1,87 +1,194 @@
-// The six slots are indexed by zone minus one. R is the setter's current zone.
-// Point snapshots are immutable so substitutions never rewrite older rallies.
+// Slots always contain the six regular players in Z1..Z6 order. The libero
+// temporarily covers a back-row slot. Keep both identities in rally snapshots.
 function validRotation(r, roster){
- return r==null || (Array.isArray(r.slots)&&r.slots.length===6&&
-  new Set(r.slots).size===6&&r.slots.every(n=>typeof n==='string'&&/^\d{1,3}$/.test(n)&&(!roster||roster.includes(n)))&&
-  Number.isInteger(r.zone)&&r.zone>=1&&r.zone<=6&&typeof r.serving==='boolean');
+ if(r==null)return true;
+ const allowed=n=>typeof n==='string'&&/^\d{1,3}$/.test(n)&&(!roster||roster.includes(n));
+ if(!Array.isArray(r.slots)||r.slots.length!==6||new Set(r.slots).size!==6||
+    !r.slots.every(allowed)||!Number.isInteger(r.zone)||r.zone<1||r.zone>6||
+    typeof r.serving!=='boolean')return false;
+ const l=r.libero;
+ return l==null||(allowed(l.number)&&!r.slots.includes(l.number)&&
+  Array.isArray(l.targets)&&l.targets.length>0&&l.targets.length<=2&&
+  new Set(l.targets).size===l.targets.length&&l.targets.every(n=>r.slots.includes(n))&&
+  (l.covered===null||l.targets.includes(l.covered)&&eligible(r,l.covered)));
 }
-function rotate(r){
- return {...r, slots:[...r.slots.slice(1),r.slots[0]],zone:r.zone===1?6:r.zone-1};
+function eligible(r,number){
+ const zone=r.slots.indexOf(number)+1;
+ return zone===5||zone===6||(zone===1&&!r.serving);
+}
+function withLibero(r,previous=null){
+ if(!r?.libero)return r;
+ const l=r.libero;
+ // A libero leaving for the front row waits a rally before covering another slot.
+ const candidates=previous?[previous]:l.targets;
+ const covered=candidates.find(n=>l.targets.includes(n)&&eligible(r,n))||null;
+ return {...r,libero:{...l,covered}};
+}
+function onCourt(r){
+ if(!r)return [];
+ return r.slots.map(n=>r.libero?.covered===n?r.libero.number:n);
+}
+function rotate(r,step=1){
+ const shift=step===1?1:5;
+ const slots=r.slots.slice(shift).concat(r.slots.slice(0,shift));
+ return {...r,slots,zone:(r.zone+5-shift)%6+1};
 }
 function afterRally(r,side){
  if(!r)return null;
  const serving=side===0;
- return {...(serving&&!r.serving?rotate(r):r),serving};
+ const next=serving&&!r.serving?rotate(r):r;
+ return withLibero({...next,serving},r.libero?.covered);
 }
-function setupRotation(el,roster,players,r){
- const names=new Map((players||[]).map(p=>[p.number,p.name]));
+function setupRotation(el,roster,players=[],r){
+ const names=new Map(players.map(p=>[p.number,p.name]));
  const options=roster.map(n=>'<option value="'+esc(n)+'">#'+esc(n)+' '+esc(names.get(n))+'</option>').join('');
- const setter=players?.find(p=>p.position==='Rozgrywający'&&roster.includes(p.number));
+ const byRole=role=>players.filter(p=>p.position===role&&roster.includes(p.number)).map(p=>p.number);
+ const setters=byRole('Rozgrywający');
+ const middles=byRole('Środkowy');
+ const liberos=byRole('Libero');
  el.innerHTML=`
  <label class="track"><input type="checkbox" class="enabled"> ${tr('Śledź rotację','Track rotations')}</label>
  <div class="rotationFields" hidden>
-  <p>${tr('Wybierz szóstkę. R to strefa rozgrywającego.','Choose six players. R is the setter’s zone.')}</p>
+  <p>${tr('Wybierz szóstkę bez libero. R to strefa rozgrywającego.','Choose six regular players. R is the setter’s zone.')}</p>
   <div class="six">${[4,3,2,5,6,1].map(z=>`<label>Z${z}<select data-slot="${z}" aria-label="Z${z}"><option value="">—</option>${options}</select></label>`).join('')}</div>
   <div class="toolbar">
    <label>${tr('Rozgrywający','Setter')} <select class="setter">${[1,2,3,4,5,6].map(z=>'<option value="'+z+'">Z'+z+'</option>').join('')}</select></label>
    <label>${tr('Zagrywa','Serving')} <select class="server"><option value="our">${sideName('our')}</option><option value="opp">${sideName('opp')}</option></select></label>
-   <button type="button" class="rotate">${tr('Obróć ↻','Rotate ↻')}</button>
+   <button type="button" class="reverse" aria-label="${tr('Obróć w lewo','Rotate counterclockwise')}">↺</button>
+   <button type="button" class="rotate" aria-label="${tr('Obróć w prawo','Rotate clockwise')}">↻</button>
   </div>
-  <small>${tr('Z2 → Z1 po odzyskaniu zagrywki. Wynik zmieniaj przyciskami +1.','Z2 → Z1 on winning back serve. Use +1 to score each rally.')}</small>
+  <div class="coverOptions">
+   <label>Libero <select class="liberoNumber"><option value="">${tr('Wył.','Off')}</option>${options}</select></label>
+   ${[1,2].map(i=>`<label class="targetLabel">${tr('Za','For')} · ${i}<select class="cover"><option value="">—</option>${options}</select></label>`).join('')}
+  </div>
+  <small class="liberoHint" aria-live="polite"></small>
  </div>`;
  const enable=el.querySelector('.enabled'),fields=el.querySelector('.rotationFields');
- enable.checked=!!r;
- enable.onchange=()=>fields.hidden=!enable.checked;
- enable.onchange();
- const write=value=>{
-  el.querySelectorAll('[data-slot]').forEach(s=>s.value=value.slots[Number(s.dataset.slot)-1]||'');
-  el.querySelector('.setter').value=value.zone;
-  el.querySelector('.server').value=value.serving?'our':'opp';
+ const libero=el.querySelector('.liberoNumber'),covers=[...el.querySelectorAll('.cover')];
+ const setter=el.querySelector('.setter'),server=el.querySelector('.server');
+ const slots=[...el.querySelectorAll('[data-slot]')];
+ const preview=()=>{
+  for(const label of el.querySelectorAll('.targetLabel'))label.hidden=!libero.value;
+  const value=readRotation(el);
+  const hint=el.querySelector('.liberoHint');
+  if(!libero.value){
+   hint.textContent=tr('Wybierz libero, aby włączać go automatycznie w drugiej linii.','Choose a libero for automatic back-row replacements.');
+  }else if(!validRotation(value,roster)){
+   hint.textContent=rotationError(value);
+  }else if(value?.libero?.covered){
+   hint.textContent=liberoStatus(value);
+  }else{
+   hint.textContent=tr('Libero czeka. Zawodnik w Z1 wykonuje własną zagrywkę.','Libero waiting. The regular player serves in Z1.');
+  }
  };
+ function write(value){
+  for(const s of slots)s.value=value.slots[Number(s.dataset.slot)-1]||'';
+  setter.value=value.zone;
+  server.value=value.serving?'our':'opp';
+ }
+ enable.checked=!!r;
+ fields.hidden=!enable.checked;
  write(r||{slots:[],zone:1,serving:true});
- if(setter&&!r)el.querySelectorAll('[data-slot]').forEach(s=>s.onchange=()=>{
-  if(s.value===setter.number)el.querySelector('.setter').value=s.dataset.slot;
- });
- el.querySelector('.rotate').onclick=()=>write(rotate(readRotation(el)));
+ libero.value=r?r.libero?.number||'':liberos.length===1&&middles.length?liberos[0]:'';
+ covers.forEach((s,i)=>s.value=r?.libero?.targets[i]||'');
+ enable.onchange=()=>{fields.hidden=!enable.checked;preview();};
+ for(const s of slots)s.onchange=()=>{
+  if(setters.includes(s.value))setter.value=s.dataset.slot;
+  if(libero.value){
+   const selected=slots.map(slot=>slot.value);
+   for(const cover of covers)if(!selected.includes(cover.value))cover.value='';
+   if(middles.includes(s.value)&&!covers.some(c=>c.value===s.value)){
+    const empty=covers.find(c=>!c.value);
+    if(empty)empty.value=s.value;
+   }
+  }
+  preview();
+ };
+ libero.onchange=()=>{
+  if(libero.value&&!covers.some(c=>c.value)){
+   const targets=middles.filter(n=>slots.some(slot=>slot.value===n));
+   covers.forEach((s,i)=>s.value=targets[i]||'');
+  }
+  preview();
+ };
+ for(const s of [...covers,server])s.onchange=preview;
+ for(const [css,step] of [['.rotate',1],['.reverse',-1]]){
+  el.querySelector(css).onclick=()=>{write(rotate(readRotation(el),step));preview();};
+ }
+ preview();
 }
 function readRotation(el){
  if(!el.querySelector('.enabled')?.checked)return null;
- return {slots:[1,2,3,4,5,6].map(z=>el.querySelector('[data-slot="'+z+'"]').value),
-  zone:Number(el.querySelector('.setter').value),serving:el.querySelector('.server').value==='our'};
+ const number=el.querySelector('.liberoNumber').value;
+ const targets=Array.from(el.querySelectorAll('.cover'),s=>s.value).filter(Boolean);
+ return withLibero({
+  slots:[1,2,3,4,5,6].map(z=>el.querySelector('[data-slot="'+z+'"]').value),
+  zone:Number(el.querySelector('.setter').value),
+  serving:el.querySelector('.server').value==='our',
+  libero:number?{number,targets}:null
+ });
 }
 function syncSetup(roster){
  const el=$('initialRotation');
  const current=readRotation(el);
  const numbers=[...new Set(roster.split(/[,;\s]+/).filter(n=>/^\d{1,3}$/.test(n)).map(n=>String(Number(n))))];
- setupRotation(el,numbers,team.players,current);
+ const sameTeam=!team.name||team.name===$('teamName').value.trim();
+ setupRotation(el,numbers,sameTeam?team.players:[],current);
 }
-function rotationError(){
+function rotationError(r){
+ if(r?.libero)return tr('Wybierz szóstkę bez libero oraz jednego lub dwóch zawodników z tej szóstki do zastąpienia.','Choose six regular players and one or two of them for the libero to replace.');
  return tr('Wybierz sześć różnych numerów z kadry lub wyłącz śledzenie rotacji.','Choose six different roster numbers or turn rotation tracking off.');
+}
+function liberoStatus(r){
+ const l=r.libero;
+ return 'L #'+l.number+(l.covered?tr(' za #',' for #')+l.covered+' · Z'+(r.slots.indexOf(l.covered)+1):tr(' · czeka',' · waiting'));
 }
 function drawRotation(){
  const r=db.rotation;
- $('rotationButton').textContent=r?'R'+r.zone+' · '+(r.serving?tr('Zagrywa #','Serving #')+r.slots[0]:tr('Przyjęcie','Receiving'))+' ↻':tr('＋ Rotacja','＋ Rotation');
+ const actual=onCourt(r);
+ $('rotationButton').textContent=r?'R'+r.zone+' · '+(r.serving?tr('Zagrywa #','Serving #')+actual[0]:tr('Przyjęcie','Receiving'))+' ↻':tr('＋ Rotacja','＋ Rotation');
  document.querySelectorAll('.zone.our .zone-label').forEach(label=>{
   const z=Number(label.parentElement.dataset.key.slice(-1));
-  label.textContent=sideName('our')+' · Z'+z+(r?'  ·  #'+r.slots[z-1]:'');
+  const n=actual[z-1];
+  label.textContent=sideName('our')+' · Z'+z+(r?'  ·  '+(n===r.libero?.number?'L ':'')+'#'+n:'');
  });
+ const wheel=$('wheel');
+ wheel.hidden=!r;
+ if(r){
+  wheel.innerHTML=[4,3,2,1,6,5].map(z=>{
+   const n=actual[z-1];
+   const isLibero=n===r.libero?.number;
+   const server=z===1&&r.serving;
+   return `<span class="wheelSlot ${isLibero?'libero':server?'serving':''}" data-zone="${z}"><small>Z${z}</small>${isLibero?'L':''}${n}</span>`;
+  }).join('')+'<b>R'+r.zone+'</b>';
+  wheel.setAttribute('aria-label',tr('Ustawienie','Lineup')+' R'+r.zone+' · '+actual.map((n,i)=>'Z'+(i+1)+' #'+n).join(', '));
+ }
+ $('liberoStatus').textContent=r?.libero?liberoStatus(r):'';
+ drawActions();
 }
 function editRotation(next){
  if(!flushAll())return;
  const initial=db.startRotation||db.rotation;
  const r=next&&initial?{...initial,serving:!initial.serving}:db.rotation;
- $('rotationTitle').textContent=next?tr('Nowy set','New set')+' · '+(db.set+1):tr('Rotacja i zmiany','Rotation and substitutions');
- $('rotationHint').textContent=next?tr('Sprawdź szóstkę i pierwszą zagrywkę przed startem.','Check the starting six and first serve before starting.'):tr('Zmiany dotyczą kolejnych akcji.','Changes apply to upcoming rallies.');
- setupRotation($('liveRotation'),db.rosters.our,db.players,r);
+ $('rotationTitle').textContent=next?tr('Nowy set','New set')+' · '+(db.set+1):tr('Korekta ustawienia','Adjust lineup');
+ $('rotationHint').textContent=next?tr('Sprawdź szóstkę i pierwszą zagrywkę przed startem.','Check the starting six and first serve before starting.'):tr('Aby zapisać zmianę zawodnika, użyj ZM.','Use SUB to record a substitution.');
+ setupRotation($('liveRotation'),db.rosters.our,db.players||[],r);
  $('rotationError').textContent='';
  $('rotationSave').textContent=next?tr('Rozpocznij set','Start set'):tr('Zastosuj','Apply');
  $('rotationSave').onclick=()=>{
   const value=readRotation($('liveRotation'));
-  if(!validRotation(value,db.rosters.our)){$('rotationError').textContent=rotationError();return;}
+  if(!validRotation(value,db.rosters.our)){$('rotationError').textContent=rotationError(value);return;}
   if(next){
-   db.set++;db.score=[0,0];$('setFilter').value='';
+   if(db.startRotation)db.starts[db.set]=db.startRotation;
+   db.set++;
+   db.score=[0,0];
+   $('setFilter').value='';
+   db.startRotation=value;
+  }else if(!db.score.some(Boolean)&&!db.actions.some(a=>a.set===db.set)){
+   db.startRotation=value;
+  }else if(JSON.stringify(db.rotation)!==JSON.stringify(value)){
+   recordAction('adjust','our',{before:db.rotation||null,after:value});
   }
-  if(!db.score.some(Boolean))db.startRotation=value;
   db.rotation=value;
   $('rotationDialog').close();
   save();renderReport();

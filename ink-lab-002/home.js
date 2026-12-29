@@ -245,6 +245,18 @@ function validateMatch(data){
  if(data.players)check(Array.isArray(data.players)&&data.players.every(p=>number(p.number)&&
   typeof p.name==='string'&&typeof p.position==='string'));
  check(validRotation(data.rotation,data.rosters.our)&&validRotation(data.startRotation)&&data.points.every(p=>validRotation(p.rotation)));
+ if(data.starts!==undefined){
+  check(data.starts&&typeof data.starts==='object'&&!Array.isArray(data.starts));
+  for(const [set,r] of Object.entries(data.starts))check(validSet(Number(set))&&Number(set)<data.set&&validRotation(r));
+ }
+ if(data.actions!==undefined){
+  check(Array.isArray(data.actions));
+  for(const a of data.actions){
+   check(validSet(a.set)&&a.set<=data.set&&validScore(a.score)&&['our','opp'].includes(a.side));
+   check(['sub','timeout','adjust'].includes(a.kind)&&validRotation(a.before)&&validRotation(a.after));
+   if(a.kind==='sub')check(number(a.out)&&number(a.incoming)&&a.out!==a.incoming);
+  }
+ }
  const ids=new Set();
  function validateInk(e){
   check(validId(e.id)&&!ids.has(e.id)&&validScore(e.score)&&validSet(e.set)&&e.set<=data.set&&
@@ -278,11 +290,11 @@ $('importFile').onchange=async event=>{
   const data=JSON.parse(await file.text());
   validateMatch(data);
   if(active||!save())throw Error(tr('Nie można zapisać bieżącego meczu.','Could not save current match.'));
-  const {fixture,players,set,score,rosters,points,rotation,startRotation,policy}=data;
+  const {fixture,players,set,score,rosters,points,rotation,startRotation,actions=[],starts={},policy}=data;
   // Write into a new match and publish its index only once every note is saved.
   for(const entry of data.entries)localStorage.setItem(id+':event:'+entry.id,JSON.stringify(entry));
   localStorage.setItem(id+':drafts',JSON.stringify(data.drafts||{}));
-  localStorage.setItem(id+':meta',JSON.stringify({schema:2,fixture,players,set,score,rosters,points,rotation,startRotation,policy,imported:true,hasData:true}));
+  localStorage.setItem(id+':meta',JSON.stringify({schema:2,fixture,players,set,score,rosters,points,rotation,startRotation,actions,starts,policy,imported:true,hasData:true}));
   localStorage.setItem(currentKey,id);
  }catch(error){
   for(const k of Object.keys(localStorage))if(k.startsWith(id+':'))localStorage.removeItem(k);

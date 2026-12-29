@@ -124,7 +124,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 </style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css"></head>
 <body>
 <header>
- <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>006.0</small></h1><small id="status">ZAPIS LOKALNY</small></div>
+ <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>007.0</small></h1><small id="status">ZAPIS LOKALNY</small></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
 </header>
 <main>
@@ -142,6 +142,16 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
   <div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="13+"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div>
  </section>
  <section class="panel report" aria-labelledby="liveTitle">
+  <div id="matchTools">
+   <button id="wheel" hidden></button>
+   <div class="benchActions">
+    <div><button id="timeoutButton" aria-label="Przerwa"><b></b><small></small></button>
+    <button id="subButton" aria-label="Zmiana"><b></b><small></small></button></div>
+    <small id="counterHint"></small>
+    <strong id="liberoStatus"></strong>
+   </div>
+  </div>
+  <small id="lastAction" role="status"></small>
   <section id="quick" hidden>
    <div class="toolbar"><label>Numer <input type="text" inputmode="numeric" id="number" maxlength="3" size="3"></label><strong id="selection"></strong></div>
    <div id="players"></div><div id="codes"></div>
@@ -157,7 +167,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
   <details><summary>Kody siatkarskie</summary>
    <dl class="code-guide"></dl>
   </details>
-  <details id="directionPanel"><summary>Kierunki · <span id="directionCount"></span></summary><div id="directionLog"></div><div id="directionMaps"></div></details><details><summary>Statystyki na żywo</summary><details><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Indywidualne</summary><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details><small>Statystyki obejmują również wpisy wstępne. Niepełna próba; wynik niezależny. Minus przy R/D/B nie oznacza automatycznie straty punktu.</small>
+  <details id="directionPanel"><summary>Kierunki · <span id="directionCount"></span></summary><div id="directionLog"></div><div id="directionMaps"></div></details><details><summary>Statystyki na żywo</summary><details><summary>Drużynowe · wszystkie zapisane kontakty</summary><div class="tablescroll"><table><thead><tr><th>Strona · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th><th>pkt bloku bez autora</th></tr></thead><tbody id="teamSummary"></tbody></table></div></details><details><summary>Indywidualne</summary><div id="participation"></div><div class="tablescroll"><table><thead><tr><th>Strona · # · element</th><th>N</th><th>!</th><th>+</th><th>=</th><th>−</th><th>V</th><th>pkt</th><th>bł. A/S</th><th>Zła wyst.</th></tr></thead><tbody id="summary"></tbody></table></div><small>Blok grupowy: udział każdego, punkt tylko ustalonego autora. N zawodnika przy bloku oznacza udział.</small></details><details><summary>Rozkład ataków (przybliżenie rozegrania)</summary><div id="distribution"></div></details><small>Statystyki obejmują również wpisy wstępne. Niepełna próba; wynik niezależny. Minus przy R/D/B nie oznacza automatycznie straty punktu.</small>
  </details>
  </section>
  <details class="panel configuration" id="configuration"><summary>Ustawienia i kalibracja</summary>
@@ -244,6 +254,17 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 <dialog id="helpDialog" aria-labelledby="helpTitle">
  <form method="dialog" class="toolbar"><h2 id="helpTitle">Pomoc</h2><button>Zamknij</button></form>
  <div id="helpContent"></div>
+</dialog>
+<dialog id="actionDialog" aria-labelledby="actionTitle">
+ <h2 id="actionTitle"></h2>
+ <div class="pickTeam"><button data-team="our"></button><button data-team="opp"></button></div>
+ <div id="subFields">
+  <label><span>Schodzi</span><select id="subOut"></select><input id="manualOut" inputmode="numeric" maxlength="3"></label>
+  <label><span>Wchodzi</span><select id="subIn"></select><input id="manualIn" inputmode="numeric" maxlength="3"></label>
+  <small id="subHint"></small>
+ </div>
+ <p id="actionError" role="alert"></p>
+ <div class="toolbar"><button id="confirmSub" class="primary">Zapisz zmianę</button><button id="actionCancel">Anuluj</button></div>
 </dialog>
 <dialog id="rotationDialog" aria-labelledby="rotationTitle">
  <h2 id="rotationTitle"></h2><p id="rotationHint"></p>
@@ -345,7 +366,7 @@ function audit(templates){
  if(top.auto){auto++;g.auto++;if(!ok){autoWrong++;g.autoWrong++;}}}}
  return {total,correct,wrong,unread,auto,autoWrong,byCode};
 }
-return {skills,alphabet,norm,parse,parseBatch,feature,distance,groups,train,teach,forget,sampleKey,recognise,profile,matchCode,audit,flatten,summary};})();
+return {skills,alphabet,norm,parse,parseBatch,feature,distance,groups,train,teach,forget,sampleKey,recognise,profile,matchCode,audit,flatten,summary,blank};})();
 
 const BASE='volley-ink-lab-002';
 const currentKey=BASE+':current';
@@ -357,7 +378,7 @@ try{
 }catch{}
 const $=id=>document.getElementById(id);
 $('openSettings').onclick=()=>{$('configuration').open=true;$('configuration').scrollIntoView({block:'start'});};
-let db={schema:2,set:1,score:[0,0],entries:[],drafts:{},templates:{},points:[],rosters:{our:[],opp:[]}},blocked=false;
+let db={schema:2,set:1,score:[0,0],entries:[],drafts:{},templates:{},points:[],actions:[],starts:{},rosters:{our:[],opp:[]}},blocked=false;
 
 let active=null,timers={},saveTimer=null,reportTimer=null,lastPen=-Infinity,resizePending=false,lastInput=0;const diagnostic={counts:{},events:[]};let diagTimer=null;let worker=null;const jobs=new Map(),fallback=[];
 const zones=[['opp',1],['opp',6],['opp',5],['opp',2],['opp',3],['opp',4],['our',4],['our',3],['our',2],['our',5],['our',6],['our',1]];
@@ -368,7 +389,7 @@ const savedEntries=new Map();let savedMeta='',savedDrafts='',savedTemplates='';
 function save(){try{if(blocked||localStorage.getItem(KEY+':trash'))throw Error('Baza zablokowana');
  // Commit entries first; metadata and draft checkpoint second. Deduplicate by stable source ID on recovery.
  for(const e of db.entries){if(savedEntries.get(e.id)===e.rev)continue;localStorage.setItem(KEY+':event:'+e.id,JSON.stringify(e));savedEntries.set(e.id,e.rev);}
- const meta=JSON.stringify({schema:2,policy:db.policy,rotation:db.rotation,startRotation:db.startRotation,fixture:db.fixture,imported:db.imported,players:db.players,hasData:hasMatch(),set:db.set,score:db.score,points:db.points,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
+ const meta=JSON.stringify({schema:2,policy:db.policy,rotation:db.rotation,startRotation:db.startRotation,fixture:db.fixture,imported:db.imported,players:db.players,hasData:hasMatch(),set:db.set,score:db.score,points:db.points,actions:db.actions,starts:db.starts,rosters:db.rosters});if(meta!==savedMeta){localStorage.setItem(KEY+':meta',meta);savedMeta=meta;}
  const templates=JSON.stringify(db.templates);if(templates!==savedTemplates){localStorage.setItem(BASE+':glyphs',templates);savedTemplates=templates;}
  const drafts=JSON.stringify(db.drafts);if(drafts!==savedDrafts){localStorage.setItem(KEY+':drafts',drafts);savedDrafts=drafts;}
  $('status').textContent=tr('ZAPIS LOKALNY','SAVED LOCALLY');return true;}catch(e){$('status').textContent=tr('UWAGA: NIE ZAPISANO · EKSPORTUJ JSON','UNSAVED · EXPORT JSON');return false;}}
@@ -429,7 +450,7 @@ $('recoverNotes').onclick=()=>{
 };
 function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
  applyReading(e,e.readPolicy||db.policy);
- if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'006.0'};
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'007.0'};
  deferSave();deferReport();}
 function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
 try{worker=new Worker('recogniser-0022.js?v=9');worker.onmessage=e=>{
@@ -620,7 +641,7 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'006.0',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'007.0',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
@@ -705,8 +726,30 @@ function renderReport(){
  $('templates').textContent=Object.values(db.templates).reduce((a,v)=>a+v.length,0)+tr(' próbek · ',' samples · ')+Object.keys(db.templates).filter(k=>k.length===1).length+tr(' znaków · ',' characters · ')+Object.keys(db.templates).filter(k=>k.startsWith('code:')).length+tr(' kodów',' codes');
 }
 function renderStatistics(stats,filter){
- function table(obj,id){$(id).innerHTML=Object.entries(obj).sort(([a],[b])=>Number(b.startsWith('our|'))-Number(a.startsWith('our|'))||a.localeCompare(b,language,{numeric:true})).map(([k,g])=>{const p=k.split('|'),label=sideName(p[0])+' · '+(p.length===3?playerLabel(p[0],p[1])+' · ':'')+Ink.skills[p.at(-1)];return '<tr><td>'+esc(label)+'</td>'+['n','!','+','=','-','ov','points','errors','poor',...(id==='teamSummary'?['unassignedPoints']:[])].map(x=>'<td>'+g[x]+'</td>').join('')+'</tr>';}).join('')||'<tr><td colspan="'+(id==='teamSummary'?11:10)+tr('">Brak zapisanych danych</td></tr>','">No recorded data</td></tr>');}
- table(stats.teams,'teamSummary');table(stats.players,'summary');
+ function table(obj,id){
+  const fields=['n','!','+','=','-','ov','points','errors','poor'];
+  if(id==='teamSummary')fields.push('unassignedPoints');
+  const rows=Object.entries(obj).sort(([a],[b])=>
+   Number(b.startsWith('our|'))-Number(a.startsWith('our|'))||a.localeCompare(b,language,{numeric:true}));
+  $(id).innerHTML=rows.map(([key,g])=>{
+   const parts=key.split('|');
+   const labels=[sideName(parts[0])];
+   if(parts.length===3)labels.push(playerLabel(parts[0],parts[1]));
+   labels.push(Ink.skills[parts.at(-1)]||tr('Bez kontaktu','No touch'));
+   const cells=fields.map(field=>'<td>'+g[field]+'</td>').join('');
+   return '<tr><td>'+esc(labels.join(' · '))+'</td>'+cells+'</tr>';
+  }).join('')||'<tr><td colspan="'+(fields.length+1)+'">'+tr('Brak zapisanych danych','No recorded data')+'</td></tr>';
+ }
+ const appearances=playerAppearances(stats.events,filter);
+ $('participation').innerHTML=participationReport(appearances,filter);
+ const individual={...stats.players};
+ const touched=new Set(Object.keys(individual).map(key=>key.split('|').slice(0,2).join('|')));
+ for(const row of appearances){
+  const key=row.side+'|'+row.number;
+  if(!touched.has(key))individual[key+'|none']=Ink.blank();
+ }
+ table(stats.teams,'teamSummary');
+ table(individual,'summary');
  $('directionMaps').innerHTML=directionMaps(stats.events,filter);
  const origins=['our','opp'].filter(side=>!filter.side||side===filter.side).map(side=>{
   const groups=Array.from({length:7},(_,z)=>stats.distribution[side+'|'+z]);
@@ -849,7 +892,7 @@ function openCoachReport(){
   tr('<small>Wstępne kontakty są uwzględnione w tabelach i mapach. Wynik pochodzi z ręcznej tablicy.</small>','<small>Includes provisional contacts in tables and maps. Score comes from the manual scoreboard.</small>')+
   '<div class="coach-metrics">'+attackMetrics+'</div>'+
   poorSummary+rotationReport(filter)+tr('<h3>Statystyki drużynowe</h3><div class="tablescroll">','<h3>Team statistics</h3><div class="tablescroll">')+copyTable('teamSummary')+'</div>'+
-  tr('<h3>Statystyki zawodników</h3><div class="tablescroll">','<h3>Player statistics</h3><div class="tablescroll">')+copyTable('summary')+'</div>'+
+  $('participation').innerHTML+tr('<h3>Statystyki zawodników</h3><div class="tablescroll">','<h3>Player statistics</h3><div class="tablescroll">')+copyTable('summary')+'</div>'+
   tr('<small>W bloku grupowym N oznacza udział. Punkt indywidualny otrzymuje ustalony autor.</small>','<small>For group blocks N counts participation. Only the credited blocker gets the point.</small>')+
   tr('<h3 class="map-start">Rozkład ataków według strefy</h3><small>Udział w zapisanych atakach ze znaną strefą wykonania. Przybliżenie rozkładu wystaw.</small>','<h3 class="map-start">Attack origins by zone</h3><small>Share of attacks with a known origin. An estimate of set distribution.</small>')+
   $('distribution').innerHTML+tr('<h3>Mapy kierunków ataku i zagrywki</h3><small>Kierunki oczekujące na przypisanie lub akceptację zagrania: ','<h3>Attack and serve targets</h3><small>Directions awaiting a link or play confirmation: ')+uncountedDirections+'</small>'+$('directionMaps').innerHTML;
@@ -961,11 +1004,10 @@ $('correctMany').onsubmit=event=>{
 };
 $('retry').onclick=()=>{if(!worker){alert(tr('Silnik rozpoznawania nie działa. Odśwież stronę.','Recognition unavailable. Refresh.'));return;}for(const e of db.entries.filter(e=>e.state==='pending')){e.readPolicy=db.policy;enqueueRecognition(e);}$('status').textContent=tr('Ponowna analiza oczekujących notatek','Retrying pending notes');};
 
-$('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if((db.fixture&&!our.length)||our.includes(null)||opp.includes(null)){alert(tr('Podaj numery oddzielone przecinkiem.','Enter comma-separated numbers.'));return;}if(!validRotation(db.rotation,our)){alert(rotationError());return;}db.rosters={our,opp};updateQuick();save();renderReport();for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);};
+$('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if((db.fixture&&!our.length)||our.includes(null)||opp.includes(null)){alert(tr('Podaj numery oddzielone przecinkiem.','Enter comma-separated numbers.'));return;}if(!validRotation(db.rotation,our)){alert(rotationError(db.rotation));return;}db.rosters={our,opp};updateQuick();save();renderReport();for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);};
 $('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','target_zone','members','credit','skill','grade','poor_set','code','time','status','rotation'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.targetZone??'',e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time,e.state,e.rotation??''])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 function flushAll(){if(active||blocked)return false;Object.keys(db.drafts).forEach(flush);renderReport();return Object.keys(db.drafts).length===0;}
 document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,rotation:db.rotation,time:new Date().toISOString()});db.rotation=afterRally(db.rotation,side);db.score[side]++;save();renderReport();});
-$('undoPoint').onclick=()=>{if(!flushAll())return;const i=db.points.findLastIndex(p=>p.set===db.set);if(i<0)return;const p=db.points.splice(i,1)[0];db.rotation=p.rotation||null;db.score[p.side]=Math.max(0,db.score[p.side]-1);save();renderReport();};
 $('flush').onclick=flushAll;
 $('resetLearning').onclick=()=>{if(confirm(tr('Usunąć wyuczone wzorce? Notatki i raport pozostaną.','Clear samples? Notes and report will remain.'))){db.templates={};save();renderReport();updateLearning();}};
 function matchLabel(fixture){
@@ -973,7 +1015,7 @@ function matchLabel(fixture){
  return (['Nasi','Drużyna','Team'].includes(fixture.home)?sideName('our'):fixture.home)+' — '+fixture.opponent+' · '+fixture.date.split('-').reverse().join('.');
 }
 function hasMatch(){
- return Boolean(db.fixture||db.entries.length||db.points.length||db.set>1||Object.keys(db.drafts).length);
+ return Boolean(db.fixture||db.actions.length||db.entries.length||db.points.length||db.set>1||Object.keys(db.drafts).length);
 }
 function loadMatch(id,meta){
  if(active||!save()){
@@ -1003,7 +1045,7 @@ $('matchForm').onsubmit=e=>{
   return;
  }
  const rotation=readRotation($('initialRotation'));
- if(!validRotation(rotation,rosters.our)){$('matchError').textContent=rotationError();return;}
+ if(!validRotation(rotation,rosters.our)){$('matchError').textContent=rotationError(rotation);return;}
  const fixture={home:$('teamName').value.trim()||tr('Drużyna','Team'),opponent,date};
  if(!team.players.length&&(!team.name||team.name===fixture.home)){
   const first={name:$('teamName').value.trim(),players:rosters.our.map(number=>({number,name:'',position:''}))};
@@ -1012,7 +1054,7 @@ $('matchForm').onsubmit=e=>{
  }
  loadMatch(BASE+':match:'+uid(),{schema:2,policy:preferences.policy,rotation,startRotation:rotation,fixture,rosters,players:team.players.filter(p=>rosters.our.includes(p.number)&&(!team.name||fixture.home===team.name)),set:1,score:[0,0],points:[]});
 };
-</script><script src="home.js"></script><script src="rotation.js"></script><script src="profile.js"></script><script src="help.js"></script><script src="report.js"></script><script>
+</script><script src="home.js"></script><script src="rotation.js"></script><script src="match-actions.js"></script><script src="profile.js"></script><script src="help.js"></script><script src="report.js"></script><script>
 recover();
 if(!blocked){
  if(!['match','safe','manual'].includes(db.policy)){
@@ -1024,7 +1066,7 @@ if(!blocked){
 $('fixture').textContent=matchLabel(db.fixture);
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0064');
+  const ready=await caches.has('volley-tactics-ink-0070');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }

@@ -6,6 +6,11 @@ const tr=(pl,en)=>language==='en'?en:pl;
 // Translate static markup before user data is inserted. Keep position IDs in
 // their original form so both languages read the same roster files.
 const english={
+ "Przerwa":"Timeout",
+ "Zmiana":"Substitution",
+ "Schodzi":"Out",
+ "Wchodzi":"In",
+ "Zapisz zmianę":"Confirm substitution",
  "Ustawienia profilu":"Profile settings",
  "ZAPIS LOKALNY": "SAVED LOCALLY",
  "Start": "Home",
@@ -182,5 +187,9 @@ function restoreLanguagePage(){
   else el.value=state.fields[i];
  });
  apply();
- if(state.page==='new'){renderLineup();apply();}
+ if(state.page==='new'){
+  renderLineup();
+  apply();
+  $('initialRotation').querySelector('.enabled').onchange();
+ }
 }
