@@ -123,11 +123,6 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 #count{font-variant-numeric:tabular-nums}
 </style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css"></head>
 <body>
-<svg style="position:absolute;width:0;height:0" aria-hidden="true">
- <filter id="teamColors" color-interpolation-filters="sRGB">
-  <feColorMatrix type="matrix" values="1 0 0 0 0  -0.55 0.95 0.7 0 -0.10  -0.30 0.65 0.82 0 -0.17  0 0 0 1 0"/>
- </filter>
-</svg>
 <header>
  <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>006.0</small></h1><small id="status">ZAPIS LOKALNY</small></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
@@ -186,7 +181,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 <dialog id="matchDialog" aria-label="Ink Scout">
  <div class="shell" tabindex="-1" autofocus>
   <nav>
-   <button class="wordmark" data-page="home"><i></i>INK<span>SCOUT</span></button>
+   <button class="wordmark" data-page="home"><img src="../icon-192.png" width="36" height="36" alt="">INK<span>SCOUT</span></button>
    <div class="tabs">
     <button data-page="home">Start</button>
     <button data-page="team">Drużyna</button>
@@ -196,8 +191,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
   </nav>
   <div id="homePage">
    <section class="hero">
-    <div class="eyebrow">VOLLEY:TACTICS</div>
-    <h2>Ink Scout<span>.</span></h2>
+    <h2><img class="hero-logo" src="inkscout-logo.webp" width="1600" height="533" alt="Ink Scout. From ink to insight. Volleyball scouting and analytics."></h2>
     <p id="subtitle"></p>
     <div class="actions">
      <button class="primary" data-page="new">＋ Nowy mecz</button>
@@ -1030,7 +1024,7 @@ if(!blocked){
 $('fixture').textContent=matchLabel(db.fixture);
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0062');
+  const ready=await caches.has('volley-tactics-ink-0063');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }

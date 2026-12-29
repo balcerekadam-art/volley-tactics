@@ -5,8 +5,6 @@ button:disabled{opacity:.55}
 .tools{display:flex;gap:6px;align-items:center}
 [data-lang]{font-size:14px;letter-spacing:.04em}
 .hero{position:relative;isolation:isolate;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:url(volleyball.webp) right 9% center/auto 89% no-repeat}
-.hero:after,.wordmark i{filter:url(#teamColors)}
 .shell .tabs button[aria-current=page]{background:#40131a;color:white}
 .shell .wordmark span,.hero span{color:#ff334b}
 #teamForm .toolbar{margin:18px 0 10px}
@@ -66,9 +64,7 @@ button:disabled{opacity:.55}
  .shell nav button:not(.wordmark){padding:6px 10px;font-size:14px}
 }
 @media(max-width:720px){
- .hero:after{background-size:35% auto;background-position:right 4% top 12px}
  .shell .wordmark{font-size:17px}
- .wordmark i{margin-right:4px;width:30px}
  .tabs{order:3;flex:1}
  .shell .tabs button{padding:6px}
  #closeMatches{order:4}
@@ -96,3 +92,7 @@ button:disabled{opacity:.55}
  #coachReport td,#coachReport th{padding:3px 4px}
  #coachReport .tablescroll:has(table tr:nth-child(16)){break-inside:auto}
 }
+
+.shell .wordmark img{display:block;border-radius:8px;margin-right:8px}
+.hero-logo{display:block;width:min(100%,760px);height:auto;border-radius:10px}
+.hero #subtitle{margin-top:16px}
