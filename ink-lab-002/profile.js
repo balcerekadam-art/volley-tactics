@@ -33,8 +33,12 @@ async function deliver(file,share=true){
  link.remove();
  setTimeout(()=>URL.revokeObjectURL(link.href),60000);
 }
+function profileData(){
+ const panel=document.querySelector('.liveTabs [aria-pressed=true]')?.dataset.panel;
+ return {type:'InkScoutProfile',version:1,team,preferences,language,panel,templates:db.templates};
+}
 async function exportProfile(){
- const data={type:'InkScoutProfile',version:1,team,preferences,language,templates:db.templates};
+ const data=profileData();
  const name='Ink-Scout-'+(team.name||'team').replace(/[^\p{L}\d]+/gu,'-')+'-profile.json';
  try{await deliver(new File([JSON.stringify(data)],name,{type:'application/json'}));}
  catch{$('matchError').textContent=tr('Nie udało się zapisać profilu.','Could not save profile.');}
@@ -66,6 +70,7 @@ $('profileFile').onchange=async e=>{
   if(active||!save())throw Error();
   const updates=[[teamKey,JSON.stringify(data.team)],[prefKey,JSON.stringify(data.preferences)],
    [languageKey,data.language],[BASE+':glyphs',JSON.stringify(data.templates)]];
+  if(panelButtons.some(b=>b.dataset.panel===data.panel))updates.push([panelKey,data.panel]);
   const before=updates.map(([k])=>[k,localStorage.getItem(k)]);
   try{for(const [k,v] of updates)localStorage.setItem(k,v);}
   catch(error){
@@ -114,3 +119,39 @@ function applyProfileSettings(){
  savePreferences();
  Object.keys(db.drafts).forEach(schedule);
 }
+
+// Export only. iPad Files extracts the ZIP and the existing importers
+// validate each JSON separately. Keep the shared templates in profile.json.
+$('downloadArchive').onclick=async()=>{
+ const button=$('downloadArchive');
+ $('matchError').textContent='';
+ button.disabled=true;
+ try{
+  if(active||blocked)throw Error('storage');
+  const profile=profileData();
+  if(!validProfile(profile))throw Error('profile');
+  const {matches,unreadable}=savedMatches();
+  if(unreadable)throw Error('match');
+  const encode=data=>fflate.strToU8(JSON.stringify(data));
+  const files={'profile.json':encode(profile)};
+  matches.forEach(({id,meta},i)=>{
+   const match=id===KEY?db:archivedData(id,meta);
+   validateMatch(match);
+   const name=matchLabel(match.fixture).normalize('NFC').replace(/[^\p{L}\d]+/gu,'-').slice(0,80);
+   const key='matches/'+String(i+1).padStart(3,'0')+'-'+name+'.json';
+   const {templates,...data}=match;
+   files[key]=encode(data);
+  });
+  const guide=tr(
+   'Prywatna kopia Ink Scout. Zachowaj ją w bezpiecznym miejscu.\n\nProfil, ustawienia i wzorce pisma — w menu zespołu wybierz „Wczytaj profil” i wskaż profile.json.\nMecze — wybierz „Otwórz z pliku” i wskaż wybrany plik JSON z folderu matches. Każdy import tworzy osobną kopię.\nMecze w koszu nie są częścią kopii. Liczba meczów w kopii — ',
+   'Private Ink Scout backup. Store it somewhere safe.\n\nTeam, settings and handwriting samples — use Import profile in your team menu and select profile.json.\nMatches — use Open file and choose a JSON from the matches folder. Each import makes a separate copy.\nTrash is excluded. Matches backed up — ');
+  files['README.txt']=fflate.strToU8(guide+matches.length+'\n');
+  // Stay in the tap handler for Safari's share sheet. Inputs are bounded by
+  // the existing local storage quota and file names are unique by index.
+  const bytes=fflate.zipSync(files,{level:3});
+  const stamp=new Date().toISOString().slice(0,16).replace(/:/g,'-');
+  await deliver(new File([bytes],'InkScout-'+stamp+'Z.zip',{type:'application/zip'}));
+ }catch{
+  $('matchError').textContent=tr('Nie udało się utworzyć pełnej kopii ZIP. Zapisz osobno profil i poszczególne mecze.','Could not create a complete ZIP backup. Save your profile and matches separately.');
+ }finally{button.disabled=false;}
+};

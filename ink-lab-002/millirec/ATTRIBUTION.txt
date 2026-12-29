@@ -1,0 +1,12 @@
+Ink Scout uses the digits and all char-cnn models from millirec 0.3.0
+(https://github.com/triplelog/millirec) under the accompanying MIT license.
+
+The upstream project credits its training sources as follows.
+
+UJI Pen Characters (Version 2), F. Prat, M. Castro, D. Llorens, A. Marzal
+and J. Vilar (2008), https://doi.org/10.24432/C5FG8S
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/
+The millirec authors rasterized and augmented pen strokes for model training.
+
+Other training sources include EMNIST, derived from NIST Special Database 19,
+and personal drawings contributed to the millirec project.

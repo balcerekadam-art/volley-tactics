@@ -171,26 +171,37 @@ function changeMatch(id,meta,action,recent){
  }
 }
 
+function savedMatches(){
+ const matches=[],removed=[];
+ let unreadable=false;
+ const keys=Object.keys(localStorage).filter(key=>key.endsWith(':meta')&&(key===BASE+':meta'||key.startsWith(BASE+':match:')));
+ if(hasMatch()&&!keys.includes(KEY+':meta'))keys.push(KEY+':meta');
+ for(const key of keys){
+  const id=key.slice(0,-5);
+  const trashed=!!localStorage.getItem(id+':trash');
+  try{
+   const meta=id===KEY?db:JSON.parse(localStorage.getItem(key));
+   if(trashed)removed.push({id,meta});
+   else if(id===KEY?hasMatch():meta.hasData!==false)matches.push({id,meta});
+  }catch{if(!trashed)unreadable=true;}
+ }
+ matches.sort((a,b)=>(b.meta.fixture?.date||'').localeCompare(a.meta.fixture?.date||''));
+ return {matches,removed,unreadable};
+}
 function listMatches(recent){
  const list=$('matchList');
  list.replaceChildren();
- const matches=[];
- const removed=[];
  $('trashList').replaceChildren();
- for(let i=0;i<localStorage.length;i++){
-  const key=localStorage.key(i);
-  if(!key?.endsWith(':meta')||!(key===BASE+':meta'||key.startsWith(BASE+':match:')))continue;
-  const id=key.slice(0,-5);
-  try{
-   const meta=id===KEY?db:JSON.parse(localStorage.getItem(key));
-   if(localStorage.getItem(id+':trash'))removed.push({id,meta});
-   else if(id===KEY?hasMatch():meta.hasData!==false)matches.push({id,meta});
-  }catch{$('matchError').textContent=tr('Nie można odczytać jednego z meczów.','Could not read one of the matches.');}
- }
+ const {matches,removed,unreadable}=savedMatches();
+ if(unreadable)$('matchError').textContent=tr('Nie można odczytać jednego z meczów.','Could not read one of the matches.');
+ $('archiveBackup').hidden=recent;
+ $('archiveLabel').textContent=tr('Prywatna kopia','Private backup')+' · '+tr('Mecze','Matches')+' ('+matches.length+') + '+tr('profil','profile');
+ $('archiveInfo').textContent=tr('Obejmuje kadrę, ustawienia i wzorce pisma. Pomija kosz. Rozpakuj ZIP w Plikach, by wczytać wybrane pliki JSON.',
+  'Includes roster, settings and handwriting. Excludes trash. Unzip in Files to import individual JSON files.');
+ $('downloadArchive').textContent=tr('Pobierz ZIP ↓','Download ZIP ↓');
  $('historyTitle').textContent=recent?tr('Ostatnie mecze','Recent matches'):tr('Zapisane mecze','Saved matches');
  $('historyAction').textContent=recent?tr('Wszystkie →','All →'):tr('↑ Otwórz z pliku','↑ Open file');
  $('historyAction').onclick=()=>recent?showPage('archive'):$('importFile').click();
- matches.sort((a,b)=>(b.meta.fixture?.date||'').localeCompare(a.meta.fixture?.date||''));
  if(!matches.length)list.innerHTML=tr('<p class="emptyList muted">Tutaj pojawią się mecze zapisane na tym urządzeniu.</p>','<p class="emptyList muted">Matches saved on this device will appear here.</p>');
  $('trash').hidden=!removed.length;
  $('trashTitle').textContent=tr('Kosz (','Trash (')+removed.length+')';

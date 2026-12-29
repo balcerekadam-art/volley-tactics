@@ -87,3 +87,15 @@ From the repository root with the app on localhost:3000 run node tests/ink-recog
 - Coach report uses the current team and set filters. Present supports swipes, buttons and keyboard navigation. Print and Download PDF work offline.
 
 Additional offline tests from the project root on localhost:3000 run with `python3 tests/ink-rotation.py` and `python3 tests/ink-courtside.py`.
+
+### Ink Scout 008.1
+
+Matches → Download ZIP saves the current profile, roster, settings, handwriting
+samples and all saved matches on this device. Trash is excluded. The archive is
+unencrypted and should be kept private. Tap the ZIP in iPad Files to extract it.
+Import profile.json from the team menu and open individual JSON matches from
+the matches folder. Importing a match creates a copy. Existing individual
+exports remain available. No ZIP contents are uploaded to a service.
+
+See Help for offline license notices and fflate/README.md for package provenance.
+Run `python3 tests/ink-backup.py` against localhost:3000 for the offline restore test.

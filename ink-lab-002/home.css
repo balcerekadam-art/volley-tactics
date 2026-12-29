@@ -77,3 +77,13 @@ body:has(#matchDialog[open]) {overflow:hidden}
  .matchRow .openMatch{flex-basis:100%!important}
  .matchRow button:not(.openMatch){flex:1}
 }
+
+#archiveBackup{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;margin-bottom:16px;border:1px solid #43434b;border-radius:12px;background:#1a1a1e}
+#archiveBackup small{display:block;color:#ceced4;font-size:13px;line-height:1.55;max-width:76ch;margin-top:4px}
+#downloadArchive{flex:none}
+#credits{border-top:1px solid #414149;padding:12px 0}
+#credits summary{cursor:pointer}
+#credits pre{font:12px/1.5 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#c9c9d1}
+@media(max-width:580px){
+ #archiveBackup{align-items:stretch;flex-direction:column}
+}

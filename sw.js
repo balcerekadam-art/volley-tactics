@@ -1,8 +1,9 @@
-const CACHE = 'volley-tactics-ink-0080';
+const CACHE = 'volley-tactics-ink-0081';
 const assets = [
-  ...['match.css?v=80','live.js?v=80','theme.css?v=80','language.js?v=80','profile.js?v=80','rotation.js?v=80','match-actions.js?v=80','report.js?v=80','help.js?v=80',
+  ...['fflate/fflate-0.8.4.js','fflate/LICENSE','pdf/LICENSE','pdf/Roboto-LICENSE','millirec/LICENSE','millirec/ATTRIBUTION.txt',
+      'match.css?v=80','live.js?v=80','theme.css?v=80','language.js?v=80','profile.js?v=81','rotation.js?v=80','match-actions.js?v=80','report.js?v=80','help.js?v=81',
       'pdf/pdfmake.min.js','pdf/vfs_fonts.js'].map(name=>'./ink-lab-002/'+name),
-  './ink-lab-002/home.css', './ink-lab-002/home.js?v=80', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
+  './ink-lab-002/home.css?v=81', './ink-lab-002/home.js?v=81', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
   './ink-lab-002/millirec/cnn-web.js',
   './ink-lab-002/millirec/cnn-web.wasm',
   './ink-lab-002/millirec/core.js',

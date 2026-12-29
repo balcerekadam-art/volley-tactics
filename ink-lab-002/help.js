@@ -38,3 +38,31 @@ for(const button of document.querySelectorAll('[data-help]'))button.onclick=()=>
   '<dl class="code-guide">'+document.querySelector('.code-guide').innerHTML+'</dl>';
  $('helpDialog').showModal();$('helpDialog').scrollTop=0;
 };
+
+$('credits').querySelector('summary').textContent=tr('Oprogramowanie open source i licencje','Open source software and licenses');
+const notices=[
+ ['fflate 0.8.4 · MIT','fflate/LICENSE'],
+ ['millirec 0.3.0 · MIT','millirec/LICENSE'],
+ [tr('Dane treningowe millirec','millirec training data'),'millirec/ATTRIBUTION.txt'],
+ ['pdfmake 0.2.20 · MIT','pdf/LICENSE'],
+ ['Roboto · Google · Apache 2.0','pdf/Roboto-LICENSE']
+];
+for(const [title,path] of notices){
+ const entry=document.createElement('details');
+ const label=document.createElement('summary');
+ label.textContent=title;
+ const body=document.createElement('pre');
+ entry.append(label,body);
+ entry.ontoggle=async()=>{
+  if(!entry.open||entry.dataset.loaded)return;
+  try{
+   const result=await fetch(path);
+   if(!result.ok)throw Error('notice');
+   body.textContent=await result.text();
+   entry.dataset.loaded='1';
+  }catch{
+   body.textContent=tr('Nie można otworzyć pliku.','Unable to open file.')+' '+path;
+  }
+ };
+ $('credits').querySelector('div').append(entry);
+}
