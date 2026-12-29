@@ -1,8 +1,8 @@
-const CACHE = 'volley-tactics-ink-0071';
+const CACHE = 'volley-tactics-ink-0072';
 const assets = [
-  ...['theme.css','language.js','profile.js','rotation.js','match-actions.js','report.js','help.js',
+  ...['theme.css?v=72','language.js?v=72','profile.js?v=72','rotation.js?v=72','match-actions.js?v=72','report.js','help.js?v=72',
       'pdf/pdfmake.min.js','pdf/vfs_fonts.js'].map(name=>'./ink-lab-002/'+name),
-  './ink-lab-002/home.css', './ink-lab-002/home.js', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
+  './ink-lab-002/home.css', './ink-lab-002/home.js?v=72', './ink-lab-002/inkscout-logo.webp', './ink-lab-002/inkscout-mark.png',
   './ink-lab-002/millirec/cnn-web.js',
   './ink-lab-002/millirec/cnn-web.wasm',
   './ink-lab-002/millirec/core.js',

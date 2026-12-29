@@ -39,10 +39,13 @@ async function exportProfile(){
  try{await deliver(new File([JSON.stringify(data)],name,{type:'application/json'}));}
  catch{$('matchError').textContent=tr('Nie udało się zapisać profilu.','Could not save profile.');}
 }
+function validShortName(value){
+ return value===undefined||typeof value==='string'&&value.length<=16;
+}
 function validProfile(data){
  const players=data?.team?.players;
  if(data?.type!=='InkScoutProfile'||data.version!==1||!validPreferences(data.preferences)||
-  !['pl','en'].includes(data.language)||typeof data.team?.name!=='string'||!Array.isArray(players)||
+  !['pl','en'].includes(data.language)||typeof data.team?.name!=='string'||!validShortName(data.team.shortName)||!Array.isArray(players)||
   !players.every(p=>typeof p?.number==='string'&&/^(0|[1-9]\d{0,2})$/.test(p.number)&&
    (p.name==null||typeof p.name==='string')&&(!p.position||positions.includes(p.position)))||
   new Set(players.map(p=>p.number)).size!==players.length)return false;

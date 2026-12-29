@@ -149,3 +149,8 @@ button:disabled{opacity:.55}
  .coverOptions{grid-template-columns:repeat(2,minmax(0,1fr))}
  .coverOptions label:first-child{grid-column:span 2}
 }
+[data-club],#counterHint,#actionDialog button,.map-card strong,.report .meta{overflow-wrap:anywhere}
+.tabs [data-club]{max-width:clamp(100px,18vw,220px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sideFilter{max-width:130px}
+.zone-label{max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#teamForm .matchFields input{margin-top:7px;max-width:none}

@@ -53,7 +53,7 @@ function setupRotation(el,roster,players=[],r){
   <div class="six">${[4,3,2,5,6,1].map(z=>`<label>Z${z}<select data-slot="${z}" aria-label="Z${z}"><option value="">—</option>${options}</select></label>`).join('')}</div>
   <div class="toolbar">
    <label>${tr('Rozgrywający','Setter')} <select class="setter">${[1,2,3,4,5,6].map(z=>'<option value="'+z+'">Z'+z+'</option>').join('')}</select></label>
-   <label>${tr('Zagrywa','Serving')} <select class="server"><option value="our">${sideName('our')}</option><option value="opp">${sideName('opp')}</option></select></label>
+   <label>${tr('Zagrywa','Serving')} <select class="server"><option value="our">${esc(sideName('our'))}</option><option value="opp">${sideName('opp')}</option></select></label>
    <button type="button" class="reverse" aria-label="${tr('Obróć w lewo','Rotate counterclockwise')}">↺</button>
    <button type="button" class="rotate" aria-label="${tr('Obróć w prawo','Rotate clockwise')}">↻</button>
   </div>

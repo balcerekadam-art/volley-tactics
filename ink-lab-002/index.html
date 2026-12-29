@@ -121,16 +121,16 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 .log .event .thumb{width:72px;height:44px}
 
 #count{font-variant-numeric:tabular-nums}
-</style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css"></head>
+</style><link rel="stylesheet" href="home.css"><link rel="stylesheet" href="theme.css?v=72"></head>
 <body>
 <header>
- <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>007.1</small></h1><small id="status">ZAPIS LOKALNY</small></div>
+ <div><div class="brand">VOLLEY:TACTICS</div><h1>Ink Scout <small>007.2</small></h1><small id="status">ZAPIS LOKALNY</small></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
 </header>
 <main>
  <section class="panel" aria-label="Boisko i wynik">
   <div class="scoreboard">
-   <div class="score-controls"><button class="ourpoint" data-point="0">Drużyna +1</button><div class="score" id="score">0 : 0</div><button class="opppoint" data-point="1">Przeciwnik +1</button></div>
+   <div class="score-controls"><button class="ourpoint" data-point="0">Moja drużyna +1</button><div class="score" id="score">0 : 0</div><button class="opppoint" data-point="1">Przeciwnik +1</button></div>
    <div class="score-actions"><small id="set"></small><button id="rotationButton"></button><button id="undoPoint">Cofnij punkt</button><button id="nextSet">Nowy set</button></div>
   </div>
   <div class="toolbar" id="entryMode"><button class="primary" id="penMode">Pismo</button><button id="quickMode">Szybki zapis</button><select id="policy" aria-label="Tryb rozpoznawania">
@@ -157,7 +157,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
    <div id="players"></div><div id="codes"></div>
   </section>
   <h2 id="liveTitle">Notatki · LIVE</h2><small id="count"></small><button id="recoverNotes" hidden>Włącz Mecz i przelicz pominięte</button><small id="autoInfo"></small><small id="engineStatus" role="status"></small>
-  <div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Drużyna</option><option value="opp">Przeciwnik</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label><label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label></div>
+  <div class="settings"><label>Strona <select id="sideFilter"><option value="">Obie</option><option value="our">Moja drużyna</option><option value="opp">Przeciwnik</option></select></label><label>Set <select id="setFilter"><option value="">Wszystkie</option></select></label><label><input id="pendingOnly" type="checkbox"> Do sprawdzenia</label></div>
   <div class="log" id="log"></div>
   <div class="toolbar"><button id="older">Starsze notatki</button><button id="groupReview">Popraw kilka</button><button id="retry">Ponów odczyt</button></div>
   <details><summary>Jakość odczytu</summary>
@@ -172,6 +172,11 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
  </section>
  <details class="panel configuration" id="configuration"><summary>Ustawienia i kalibracja</summary>
   <p class="help">Wprowadź numery meczowe, aby zawęzić podpowiedzi. Jeśli kod się nie odczyta, wpisz go w notatce i zapisz. Program zapamięta poprawiony pojedynczy kod jako wzorzec Twojego pisma.</p>
+  <form class="settings" id="renameTeam">
+   <label>Nazwa w tym meczu<input id="currentName" maxlength="60" placeholder="Moja drużyna"></label>
+   <label>Skrót (opcjonalnie)<input id="currentShort" maxlength="16" placeholder="APOŻ, WUM…"></label>
+   <button>Zapisz nazwę</button>
+  </form>
   <div class="settings"><label>Numery drużyny <input id="rosterOur" placeholder="4,7,9,13,15"></label><label>Numery przeciwnika <input id="rosterOpp" placeholder="1,2,3"></label><button id="rosterSave">Zapisz numery</button></div><div class="settings"><label><input type="checkbox" id="penOnly" checked> Tylko rysik</label><label>Wejście <select id="inputMode"><option value="pointer">A · Pointer</option><option value="touch" selected>B · iPad Touch</option></select></label><label>Przerwa przed przeniesieniem <select id="inkDelay"><option value="1500">1,5 s</option><option value="2500" selected>2,5 s</option><option value="4000">4 s</option><option value="0">Ręcznie</option></select></label><small id="offlineState"></small><small id="templates"></small></div><div class="toolbar"><label>Kalibracja <select id="training"><option value="">Mecz · zapis kodów</option><option value="@code">NAUKA · cały kod</option></select></label></div><details id="libraryPanel"><summary>INK PROFILE · biblioteka wzorców i test jakości</summary><p class="help">Sprawdź, czy etykieta odpowiada kształtowi pisma. Usuń tylko błędne wzorce; notatki i statystyki pozostają bez zmian. Test porównuje każdy wzorzec z pozostałymi, nie z samym sobą.</p><div class="toolbar"><label>Wzorce <select id="libraryFilter"><option value="">Wszystkie</option><option value="@glyph">Znaki</option><option value="@code">Kody</option></select></label><button id="audit">TEST JAKOŚCI</button></div><div id="auditResult" aria-live="polite"></div><div id="libraryGrid" class="library-grid"></div><button id="libraryMore">Pokaż więcej próbek</button></details>
   <div class="toolbar"><button id="export">Eksport JSON</button><button id="csv">CSV zdarzeń</button><a href="../classic.html">Volley:Tactics Classic</a></div>
   <details><summary>Diagnostyka rysika</summary><p class="help" id="diagnostic"></p><button id="diagExport">Eksport diagnostyki wejścia</button> <a href="../ink-lab/pen-test.html">Test rysika</a> <button id="resetLearning">Wyczyść wyuczone wzorce</button></details>
@@ -194,7 +199,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
    <button class="wordmark" data-page="home"><img src="inkscout-mark.png" width="36" height="36" alt="">INK<span>SCOUT</span></button>
    <div class="tabs">
     <button data-page="home">Start</button>
-    <button data-page="team">Drużyna</button>
+    <button data-page="team" data-club>Moja drużyna</button>
     <button data-page="archive">Mecze</button>
    </div>
    <div class="tools"><button data-help>Pomoc</button><button data-lang></button></div><button id="closeMatches">Wróć do gry →</button>
@@ -209,14 +214,17 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
     </div>
    </section>
    <div class="shortcuts">
-    <button data-page="team"><span class="symbol">#</span><span>Moja drużyna<small id="teamInfo"></small></span><b>→</b></button>
+    <button data-page="team"><span class="symbol">#</span><span><span data-club>Moja drużyna</span><small id="teamInfo"></small></span><b>→</b></button>
     <button id="openFile"><span class="symbol">↑</span><span>Otwórz z pliku<small>Wczytaj kopię meczu JSON</small></span><b>→</b></button>
    </div>
   </div>
   <section id="teamPage" hidden>
-   <div class="heading"><h2>Moja drużyna</h2><button id="addPlayer">＋ Dodaj zawodnika</button></div>
+   <div class="heading"><h2 data-club>Moja drużyna</h2><button id="addPlayer">＋ Dodaj zawodnika</button></div>
    <form id="teamForm">
-    <label>Nazwa drużyny<input id="clubName" maxlength="60" placeholder="Drużyna"></label>
+    <div class="matchFields">
+     <label>Nazwa drużyny<input id="clubName" maxlength="60" placeholder="Moja drużyna"></label>
+     <label>Skrót (opcjonalnie)<input id="clubShort" maxlength="16" placeholder="APOŻ, WUM…"></label>
+    </div>
     <div class="playerRow labels"><span>Numer</span><span>Imię i nazwisko</span><span>Pozycja</span></div>
     <div id="playerList"></div>
     <details id="profileSettings"><summary>Ustawienia profilu</summary><div class="toolbar"></div></details>
@@ -230,7 +238,8 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
    <div class="heading"><h2>Nowy mecz</h2><button data-page="team">Edytuj drużynę</button></div>
  <form id="matchForm">
   <div class="matchFields">
-   <label>Nasza drużyna<input id="teamName" maxlength="60" placeholder="Drużyna"></label>
+   <label>Nazwa drużyny<input id="teamName" maxlength="60" placeholder="Moja drużyna"></label>
+   <label>Skrót (opcjonalnie)<input id="matchShort" maxlength="16" placeholder="APOŻ, WUM…"></label>
    <label>Przeciwnik *<input id="opponent" required maxlength="60" placeholder="Nazwa zespołu"></label>
    <label>Nasza kadra · numery *<input id="homeNumbers" required placeholder="4, 7, 9, 13, 15"></label>
    <label>Kadra przeciwnika · opcjonalnie<input id="awayNumbers" placeholder="2, 6, 10"></label>
@@ -279,7 +288,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
  <section id="coachReport"></section>
 <footer class="credit" lang="en">designed by Adam Balcerek</footer>
 </dialog>
-<script src="language.js"></script><script>
+<script src="language.js?v=72"></script><script>
 const Ink=(()=>{
 const skills={A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
 const alphabet='0123456789ABDRSVET+-,=!';
@@ -401,7 +410,7 @@ function recover(){try{const m=localStorage.getItem(KEY+':meta');if(!m&&KEY!==BA
 function uid(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
 function lines(strokes){return (strokes||[]).map(s=>'<polyline points="'+s.map(p=>p[0]*1000+','+p[1]*1000).join(' ')+'" fill="none" stroke="#1e1e21" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>').join('');}
 
-function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'"><span class="zone-label">'+(side==='our'?tr('DRUŻYNA','TEAM'):tr('PRZECIWNIK','OPPONENT'))+' · Z'+z+tr('</span><canvas aria-label="Pole pisania Z','</span><canvas aria-label="Writing area Z')+z+'"></canvas></div>').join('')+'<canvas id="flightInk" aria-hidden="true"></canvas>'; redrawAll();}
+function renderBoard(){ $('court').innerHTML=zones.map(([side,z],i)=>'<div class="zone '+side+(i>=3&&i<=5?' net':'')+'" data-key="'+key(side,z)+'"><span class="zone-label">'+esc(sideName(side))+' · Z'+z+tr('</span><canvas aria-label="Pole pisania Z','</span><canvas aria-label="Writing area Z')+z+'"></canvas></div>').join('')+'<canvas id="flightInk" aria-hidden="true"></canvas>'; redrawAll();}
 function canvasFor(k){return document.querySelector('[data-key="'+k+'"] canvas');}
 function canvasSize(c){const r=c.getBoundingClientRect(),d=Math.min(3,globalThis.devicePixelRatio||1);return [Math.max(1,Math.round(r.width*d)),Math.max(1,Math.round(r.height*d)),d];}
 function segment(c,a,b,color='#1e1e21'){const ctx=c.getContext('2d');const d=Math.min(3,globalThis.devicePixelRatio||1);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.7*d;ctx.lineCap='round';ctx.lineJoin='round';if(!b||a[0]===b[0]&&a[1]===b[1]){ctx.beginPath();ctx.arc(a[0]*c.width,a[1]*c.height,1.35*d,0,Math.PI*2);ctx.fill();return;}ctx.beginPath();ctx.moveTo(a[0]*c.width,a[1]*c.height);ctx.lineTo(b[0]*c.width,b[1]*c.height);ctx.stroke();}
@@ -450,7 +459,7 @@ $('recoverNotes').onclick=()=>{
 };
 function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
  applyReading(e,e.readPolicy||db.policy);
- if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'007.1'};
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'007.2'};
  deferSave();deferReport();}
 function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
 try{worker=new Worker('recogniser-0022.js?v=9');worker.onmessage=e=>{
@@ -641,14 +650,26 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'007.1',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'007.2',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&!blocked)save();});
 
 let limit=40;
-const sideName=s=>s==='our'?tr('DRUŻYNA','TEAM'):tr('PRZECIWNIK','OPPONENT');
+function teamLabel(name,shortName){
+ return shortName?.trim()||name?.trim()||tr('Moja drużyna','My Team');
+}
+function fullName(fixture){
+ const name=fixture?.home||'';
+ // Older matches stored the default label literally in the selected language.
+ if(fixture?.shortName===undefined&&['Nasi','Drużyna','Team'].includes(name))return '';
+ return name;
+}
+function sideName(side){
+ if(side==='opp')return tr('PRZECIWNIK','OPPONENT');
+ return teamLabel(fullName(db.fixture),db.fixture?.shortName);
+}
 function reportFilter(){return {side:$('sideFilter').value||null,set:Number($('setFilter').value)||null};}
 function needsReview(e){
  return e.state==='pending'||e.state==='provisional';
@@ -685,14 +706,16 @@ function renderQuality(entries){
  const rate=verified.length?Math.round(100*correct/verified.length)+'%':'—';
  $('quality').innerHTML=tr('<b>Zgodne po sprawdzeniu · ','<b>Verified correct · ')+correct+' / '+verified.length+' ('+rate+')</b>'+
   tr('<p>Poprawione · ','<p>Corrected · ')+corrections.length+tr(' · Automatyczne bez sprawdzenia · ',' · Automatic without review · ')+automatic+'</p>'+
-  corrections.slice(-10).reverse().map(e=>'<p>'+sideName(e.side)+' Z'+e.zone+' · '+
+  corrections.slice(-10).reverse().map(e=>'<p>'+esc(sideName(e.side))+' Z'+e.zone+' · '+
     esc((e.firstRead?.code??e.suggested)||tr('brak','none'))+' → <b>'+esc(e.code)+'</b></p>').join('');
 }
 function renderReport(){
  drawRotation();
  updateAutoInfo();
- const home=db.fixture?.home;
- if(home&&!['Nasi','Drużyna','Team'].includes(home))document.querySelector('[data-point="0"]').textContent=home+' +1';
+ const label=sideName('our');
+ document.querySelector('[data-point="0"]').textContent=label+' +1';
+ $('sideFilter').querySelector('[value=our]').textContent=label;
+ $('counterHint').textContent=label+' · '+tr('Przeciwnik','Opponent');
  $('score').textContent=db.score.join(' : ');$('set').textContent='SET '+db.set;
  const selectedSet=$('setFilter').value;$('setFilter').innerHTML=tr('<option value="">Wszystkie</option>','<option value="">All</option>')+Array.from({length:db.set},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('');$('setFilter').value=selectedSet;
  const filter=reportFilter(),all=db.entries.filter(e=>['pending','auto','verified','provisional'].includes(e.state)&&(!filter.side||e.side===filter.side)&&(!filter.set||e.set===filter.set));
@@ -720,7 +743,7 @@ function renderReport(){
  const credit=(batch||[]).map((b,i)=>b.parsed.skill==='B'&&b.parsed.members.length>1?tr('<label>Autor bloku ','<label>Block credit ')+(i+1)+' <select data-credit="'+i+tr('"><option value="">Nieustalony</option>','"><option value="">Unknown</option>')+b.parsed.members.map(n=>'<option value="'+n+'" '+(e.credits?.[i]===n?'selected':'')+'>#'+n+'</option>').join('')+'</select></label>':'').join('');
  const target=links.get(e.id)?.targetZone;
  const picker=directionSource(e)?tr('<label>Cel <select class="target"><option value="">Bez kierunku</option>','<label>Target <select class="target"><option value="">No direction</option>')+[1,2,3,4,5,6].map(z=>'<option value="'+z+'" '+(target===z?'selected':'')+'>Z'+e.zone+' → Z'+z+'</option>').join('')+'</select></label>':'';
- return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+sideName(e.side)+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
+ return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+esc(sideName(e.side))+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
  renderStatistics(stats,filter);
  renderDirectionQueue(filter);
  $('templates').textContent=Object.values(db.templates).reduce((a,v)=>a+v.length,0)+tr(' próbek · ',' samples · ')+Object.keys(db.templates).filter(k=>k.length===1).length+tr(' znaków · ',' characters · ')+Object.keys(db.templates).filter(k=>k.startsWith('code:')).length+tr(' kodów',' codes');
@@ -778,8 +801,8 @@ function courtCard(side,title,subtitle,groups,total,routes=[]){
     <text y="22" font-size="11">${detail}</text>
    </g></g>`;
  }).join('');
- return `<figure class="map-card"><figcaption><strong>${title}</strong><small>${subtitle}</small></figcaption>
- <svg viewBox="0 0 320 332" role="img" aria-label="${title}" text-anchor="middle" font-weight="650">
+ return `<figure class="map-card"><figcaption><strong>${esc(title)}</strong><small>${subtitle}</small></figcaption>
+ <svg viewBox="0 0 320 332" role="img" aria-label="${esc(title)}" text-anchor="middle" font-weight="650">
   <rect width="320" height="332" rx="12" fill="#087e86"/>
   <g stroke="white" stroke-width="2.5">
    <rect x="16" y="22" width="288" height="288" fill="#ffab61"/>
@@ -827,7 +850,7 @@ function renderDirectionQueue(filter){
   const options=[...sources.values()].filter(e=>e.side===arrow.side&&e.zone===arrow.zone&&e.set===arrow.set&&(e.id===arrow.sourceId||!used.has(e.id))).reverse().map(e=>
    '<option value="'+esc(e.id)+'" '+(e.id===arrow.sourceId?'selected':'')+'>'+esc(e.score.join(':')+' · '+(e.code||e.suggested||tr('Oczekująca notatka','Pending note'))+' · '+new Date(e.time).toLocaleTimeString(language))+'</option>'
   ).join('');
-  return '<label>Set '+arrow.set+' · '+sideName(arrow.side)+' Z'+arrow.zone+' → Z'+arrow.targetZone+' <select data-direction="'+esc(arrow.id)+tr('"><option value="">Nieprzypisany</option>','"><option value="">Unlinked</option>')+options+'</select></label>';
+  return '<label>Set '+arrow.set+' · '+esc(sideName(arrow.side))+' Z'+arrow.zone+' → Z'+arrow.targetZone+' <select data-direction="'+esc(arrow.id)+tr('"><option value="">Nieprzypisany</option>','"><option value="">Unlinked</option>')+options+'</select></label>';
  }).join('')||tr('<p class="muted">Brak zapisanych kierunków.</p>','<p class="muted">No recorded directions.</p>');
 }
 $('directionPanel').addEventListener('toggle',()=>renderDirectionQueue(reportFilter()));
@@ -865,10 +888,10 @@ function openCoachReport(){
  const sides=filter.side?[filter.side]:['our','opp'];
  const attackMetrics=sides.map(side=>{
   const attack=stats.teams[side+'|A'];
-  if(!attack)return '<p><b>'+sideName(side)+tr('</b><br>Atak · brak zapisanych prób</p>','</b><br>Attack · no attempts recorded</p>');
+  if(!attack)return '<p><b>'+esc(sideName(side))+tr('</b><br>Atak · brak zapisanych prób</p>','</b><br>Attack · no attempts recorded</p>');
   const success=Math.round(100*attack.points/attack.n);
   const efficiency=Math.round(100*(attack.points-attack.errors)/attack.n);
-  return '<p><b>'+sideName(side)+tr('</b><br>Skuteczność ataku ','</b><br>Kill percentage ')+success+'% ('+attack.points+'/'+attack.n+tr(')<br>Efektywność ataku ',')<br>Attack efficiency ')+efficiency+'% ('+attack.points+tr(' pkt − ',attack.points===1?' pt − ':' pts − ')+attack.errors+tr(' bł.) / ',attack.errors===1?' error) / ':' errors) / ')+attack.n+tr(' prób</p>',attack.n===1?' attempt</p>':' attempts</p>');
+  return '<p><b>'+esc(sideName(side))+tr('</b><br>Skuteczność ataku ','</b><br>Kill percentage ')+success+'% ('+attack.points+'/'+attack.n+tr(')<br>Efektywność ataku ',')<br>Attack efficiency ')+efficiency+'% ('+attack.points+tr(' pkt − ',attack.points===1?' pt − ':' pts − ')+attack.errors+tr(' bł.) / ',attack.errors===1?' error) / ':' errors) / ')+attack.n+tr(' prób</p>',attack.n===1?' attempt</p>':' attempts</p>');
  }).join('');
 
  const poor=stats.events.filter(e=>e.poorSet);
@@ -877,7 +900,7 @@ function openCoachReport(){
    const plays=poor.filter(e=>e.side===side);
    if(!plays.length)return '';
    const count=grade=>plays.filter(e=>e.grade===grade).length;
-   return '<p>'+sideName(side)+' · N='+plays.length+' · '+tr('Punkty','Kills')+' '+count('+')+' · '+tr('W grze','In play')+' '+count('=')+' · '+tr('Błędy','Errors')+' '+count('-')+'</p>';
+   return '<p>'+esc(sideName(side))+' · N='+plays.length+' · '+tr('Punkty','Kills')+' '+count('+')+' · '+tr('W grze','In play')+' '+count('=')+' · '+tr('Błędy','Errors')+' '+count('-')+'</p>';
   }).join(''):'';
  renderStatistics(stats,filter);
  const copyTable=id=>{
@@ -886,8 +909,8 @@ function openCoachReport(){
   return table.outerHTML;
  };
  $('coachReport').innerHTML=
-  tr('<h2 id="coachTitle">Raport trenera</h2><h3>','<h2 id="coachTitle">Coach report</h2><h3>')+esc(matchLabel(db.fixture))+'</h3><p>'+(filter.set?'Set '+filter.set:tr('Wszystkie sety','All sets'))+' · '+(filter.side?sideName(filter.side):tr('Obie drużyny','Both teams'))+'</p>'+
-  tr('<h3>Wynik z tablicy</h3><table class="coach-set"><thead><tr><th>Set</th><th>Drużyna</th><th>Przeciwnik</th></tr></thead><tbody>','<h3>Scoreboard</h3><table class="coach-set"><thead><tr><th>Set</th><th>Team</th><th>Opponent</th></tr></thead><tbody>')+setRows+'</tbody></table>'+
+  tr('<h2 id="coachTitle">Raport trenera</h2><h3>','<h2 id="coachTitle">Coach report</h2><h3>')+esc(matchLabel(db.fixture))+'</h3><p>'+(filter.set?'Set '+filter.set:tr('Wszystkie sety','All sets'))+' · '+(filter.side?esc(sideName(filter.side)):tr('Obie drużyny','Both teams'))+'</p>'+
+  '<h3>'+tr('Wynik z tablicy','Scoreboard')+'</h3><table class="coach-set"><thead><tr><th>Set</th><th>'+esc(sideName('our'))+'</th><th>'+tr('Przeciwnik','Opponent')+'</th></tr></thead><tbody>'+setRows+'</tbody></table>'+
   tr('<h3>Zakres danych</h3><p>Kontakty: ','<h3>Coverage</h3><p>Contacts: ')+stats.events.length+tr(' · W tym wstępne: ',' · Including provisional: ')+provisional+tr(' · Poza statystykami: ',' · Excluded: ')+pending+tr(' · Na boisku: ',' · On court: ')+drafts+'</p>'+
   tr('<small>Wstępne kontakty są uwzględnione w tabelach i mapach. Wynik pochodzi z ręcznej tablicy.</small>','<small>Includes provisional contacts in tables and maps. Score comes from the manual scoreboard.</small>')+
   '<div class="coach-metrics">'+attackMetrics+'</div>'+
@@ -963,7 +986,7 @@ $('groupReview').onclick=()=>{
  const {side,set}=reportFilter();
  const pending=db.entries.filter(e=>needsReview(e)&&(!side||side===e.side)&&(!set||set===e.set));
  $('examples').innerHTML=pending.slice(-80).reverse().map(e=>
-  '<label>'+mini(e.strokes)+'<input type="checkbox" value="'+esc(e.id)+'"> '+sideName(e.side)+' Z'+e.zone+' · '+e.score.join(':')+'</label>'
+  '<label>'+mini(e.strokes)+'<input type="checkbox" value="'+esc(e.id)+'"> '+esc(sideName(e.side))+' Z'+e.zone+' · '+e.score.join(':')+'</label>'
  ).join('');
  $('reviewError').textContent='';
  $('labelMany').value='';
@@ -1012,7 +1035,7 @@ $('flush').onclick=flushAll;
 $('resetLearning').onclick=()=>{if(confirm(tr('Usunąć wyuczone wzorce? Notatki i raport pozostaną.','Clear samples? Notes and report will remain.'))){db.templates={};save();renderReport();updateLearning();}};
 function matchLabel(fixture){
  if(!fixture)return tr('Wcześniejszy zapis','Previous match');
- return (['Nasi','Drużyna','Team'].includes(fixture.home)?sideName('our'):fixture.home)+' — '+fixture.opponent+' · '+fixture.date.split('-').reverse().join('.');
+ return teamLabel(fullName(fixture)||fixture.shortName)+' — '+fixture.opponent+' · '+fixture.date.split('-').reverse().join('.');
 }
 function hasMatch(){
  return Boolean(db.fixture||db.actions.length||db.entries.length||db.points.length||db.set>1||Object.keys(db.drafts).length);
@@ -1046,15 +1069,15 @@ $('matchForm').onsubmit=e=>{
  }
  const rotation=readRotation($('initialRotation'));
  if(!validRotation(rotation,rosters.our)){$('matchError').textContent=rotationError(rotation);return;}
- const fixture={home:$('teamName').value.trim()||tr('Drużyna','Team'),opponent,date};
+ const fixture={home:$('teamName').value.trim(),shortName:$('matchShort').value.trim(),opponent,date};
  if(!team.players.length&&(!team.name||team.name===fixture.home)){
-  const first={name:$('teamName').value.trim(),players:rosters.our.map(number=>({number,name:'',position:''}))};
+  const first={name:fixture.home,shortName:fixture.shortName,players:rosters.our.map(number=>({number,name:'',position:''}))};
   try{localStorage.setItem(teamKey,JSON.stringify(first));team=first;}
   catch{$('matchError').textContent=tr('Brak miejsca na zapis drużyny.','No space to save team.');return;}
  }
  loadMatch(BASE+':match:'+uid(),{schema:2,policy:preferences.policy,rotation,startRotation:rotation,fixture,rosters,players:team.players.filter(p=>rosters.our.includes(p.number)&&(!team.name||fixture.home===team.name)),set:1,score:[0,0],points:[]});
 };
-</script><script src="home.js"></script><script src="rotation.js"></script><script src="match-actions.js"></script><script src="profile.js"></script><script src="help.js"></script><script src="report.js"></script><script>
+</script><script src="home.js?v=72"></script><script src="rotation.js?v=72"></script><script src="match-actions.js?v=72"></script><script src="profile.js?v=72"></script><script src="help.js?v=72"></script><script src="report.js"></script><script>
 recover();
 if(!blocked){
  if(!['match','safe','manual'].includes(db.policy)){
@@ -1064,9 +1087,23 @@ if(!blocked){
  updateAutoInfo();
 }
 $('fixture').textContent=matchLabel(db.fixture);
+$('renameTeam').hidden=!db.fixture;
+$('currentName').value=fullName(db.fixture);
+$('currentShort').value=db.fixture?.shortName||'';
+$('renameTeam').onsubmit=event=>{
+ event.preventDefault();
+ if(!db.fixture||blocked||active)return;
+ const previous=db.fixture;
+ db.fixture={...previous,home:$('currentName').value.trim(),shortName:$('currentShort').value.trim()};
+ if(!save()){db.fixture=previous;return;}
+ $('fixture').textContent=matchLabel(db.fixture);
+ renderReport();
+ $('configuration').open=false;
+ window.scrollTo(0,0);
+};
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0071');
+  const ready=await caches.has('volley-tactics-ink-0072');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }

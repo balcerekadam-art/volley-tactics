@@ -1,7 +1,7 @@
 const helpTopics=[
  [tr('Przed meczem','Before the match'),
- tr('W Drużynie wpisz numery, nazwiska i pozycje. Zapisz kadrę, aby użyć jej w kolejnych meczach. W Nowym meczu wybierz zawodników na mecz, podaj przeciwnika i datę.',
- 'Add jersey numbers, names and positions in Team. Save for future matches. In New match, select the roster, opponent and date.')],
+ tr('Wpisz nazwę zespołu, numery, nazwiska i pozycje. Skrót pojawi się na boisku i w tabelach. Zapisz kadrę, aby użyć jej w kolejnych meczach. W Nowym meczu wybierz zawodników na mecz, podaj przeciwnika i datę.',
+ 'Enter your team name, jersey numbers, names and positions. The short name appears on court and in tables. Save for future matches. In New match, select the roster, opponent and date.')],
  [tr('Zapis akcji','Recording a play'),
  tr('Pisz jeden kod w strefie zawodnika. W trybie Mecz rozpoznane kody liczą się od razu. Po ataku lub zagrywce przeciągnij kreskę z tej samej strefy przez siatkę do celu. W Szybkim zapisie wybierz numer i kod, potem dotknij strefy lub przeciągnij do celu.',
  'Write one code in the player’s zone. Match mode counts recognised codes immediately. After an attack or serve, draw from that zone across the net to the target. For Quick entry choose a number and code, then tap a zone or drag to a target.')],

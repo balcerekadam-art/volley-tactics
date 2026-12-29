@@ -9,7 +9,7 @@ function playerLabel(side,number){
 
 function startHome(){
  team=JSON.parse(localStorage.getItem(teamKey))||{
-  name:db.fixture?.home==='Nasi'?'':db.fixture?.home||'',
+  name:fullName(db.fixture),shortName:db.fixture?.shortName||'',
   players:db.players?.length?db.players:db.rosters.our.map(number=>({number,name:'',position:''}))
  };
  if(!['#live','#court'].includes(location.hash)||!hasMatch())showPage('home');
@@ -31,11 +31,15 @@ function showPage(page){
  $('resume').hidden=!hasMatch();
  $('fileHint').hidden=page!=='archive';
  $('subtitle').textContent=hasMatch()?matchLabel(db.fixture):tr('Zapisuj zagrania na boisku i analizuj mecz.','Record plays on the court and analyse the match.');
- $('teamInfo').textContent=team.players.length?(team.name||sideName('our'))+' · '+team.players.length+tr(' w kadrze',' on roster'):tr('Dodaj zawodników i pozycje','Add players and positions');
+ const label=teamLabel(team.name,team.shortName);
+ for(const el of document.querySelectorAll('[data-club]'))el.textContent=label;
+ const prefix=team.name&&team.name!==label?team.name+' · ':'';
+ $('teamInfo').textContent=team.players.length?prefix+team.players.length+tr(' w kadrze',' on roster'):tr('Dodaj zawodników i pozycje','Add players and positions');
  if(page==='home'||page==='archive')listMatches(page==='home');
  if(page==='team'){
   showProfileSettings();
   $('clubName').value=team.name;
+  $('clubShort').value=team.shortName||'';
   $('playerList').replaceChildren();
   team.players.forEach(addPlayer);
   if(!team.players.length)addPlayer();
@@ -45,7 +49,8 @@ function showPage(page){
   today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
   $('matchForm').reset();
   $('matchDate').value=today.toISOString().slice(0,10);
-  $('teamName').value=team.name||(db.fixture?.home==='Nasi'?'':db.fixture?.home)||'';
+  $('teamName').value=team.name;
+  $('matchShort').value=team.shortName||'';
   $('homeNumbers').value=(team.players.length?team.players.map(p=>p.number):db.rosters.our).join(', ');
   $('initialRotation').replaceChildren();
   renderLineup();
@@ -54,6 +59,7 @@ function showPage(page){
 
 function renderLineup(){
  syncSetup($('homeNumbers').value);
+ updateServingLabel();
  const list=$('lineup');
  list.replaceChildren();
  if(team.name&&team.name!==$('teamName').value.trim())return;
@@ -73,7 +79,15 @@ function renderLineup(){
  }
 }
 $('homeNumbers').oninput=renderLineup;
-$('teamName').oninput=renderLineup;
+function updateServingLabel(){
+ const option=$('initialRotation').querySelector('.server [value=our]');
+ if(option)option.textContent=teamLabel($('teamName').value,$('matchShort').value);
+}
+$('matchShort').oninput=updateServingLabel;
+$('teamName').oninput=()=>{
+ if($('matchShort').value===team.shortName&&$('teamName').value.trim()!==team.name)$('matchShort').value='';
+ renderLineup();
+};
 
 function resumeMatch(){
  if(!hasMatch())return;
@@ -117,7 +131,7 @@ $('teamForm').onsubmit=event=>{
   }
   players.push({number:id,name:name.value.trim(),position:position.value});
  }
- const next={name:$('clubName').value.trim(),players};
+ const next={name:$('clubName').value.trim(),shortName:$('clubShort').value.trim(),players};
  try{localStorage.setItem(teamKey,JSON.stringify(next));}
  catch{$('matchError').textContent=tr('Brak miejsca na zapis drużyny.','No space to save team.');return;}
  team=next;
@@ -240,7 +254,7 @@ function validateMatch(data){
  check(data?.schema===2&&validSet(data.set)&&validScore(data.score)&&Array.isArray(data.entries));
  check(['our','opp'].every(side=>Array.isArray(data.rosters?.[side])&&data.rosters[side].every(number)));
  check(Array.isArray(data.points)&&data.points.every(p=>validSet(p.set)&&p.set<=data.set&&[0,1].includes(p.side)));
- if(data.fixture)check(typeof data.fixture.home==='string'&&typeof data.fixture.opponent==='string'&&
+ if(data.fixture)check(validShortName(data.fixture.shortName)&&typeof data.fixture.home==='string'&&typeof data.fixture.opponent==='string'&&
   typeof data.fixture.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.fixture.date));
  if(data.players)check(Array.isArray(data.players)&&data.players.every(p=>number(p.number)&&
   typeof p.name==='string'&&typeof p.position==='string'));

@@ -146,7 +146,7 @@ for(const kind of ['timeout','sub']){
 $('actionCancel').onclick=()=>$('actionDialog').close();
 $('undoPoint').onclick=undoLast;
 $('wheel').onclick=()=>editRotation(false);
-$('counterHint').textContent=tr('Drużyna · Przeciwnik','Team · Opponent');
+
 
 // Count rallies from actual on-court snapshots only. A recorded contact still
 // identifies a participant if rotation tracking was off or on the other side.
