@@ -47,7 +47,7 @@ const comparisonLabels={
  blocks:tr('Punktowe bloki','Kill blocks'),
  digs:tr('Obrony','Digs'),
  mistakes:tr('Błędy ataku i zagrywki','Attack & serve errors'),
- errors:tr('Błędy indywidualne','Individual errors')
+ errors:tr('Błędy ogólne','General errors')
 };
 function comparison(stats,filter,keys=Object.keys(comparisonLabels)){
  const sides=scopedSides(filter);
@@ -67,8 +67,8 @@ function personalErrors(stats,filter){
    detailTable(tr('Błędy osobiste','Personal errors'),[tr('Strona','Side'),tr('Zawodnik','Player'),'E'],rows,'errorTable');
 }
 function renderLive(stats,filter,all){
- $('liveStats').innerHTML=comparison(stats,filter);
- $('personalStats').innerHTML=personalErrors(stats,filter);
+ $('liveStats').innerHTML=comparison(stats,filter)+tipTable(stats,filter);
+ $('personalStats').innerHTML=personalErrors(stats,filter)+tipTable(stats,filter,true);
  const pending=all.filter(e=>e.state==='pending'&&!jobs.has(e.id)).length;
  const badge=$('noteBadge');
  badge.hidden=!pending;
@@ -80,4 +80,20 @@ function renderLive(stats,filter,all){
     entry.state==='provisional'?tr('Wstępny','Provisional'):tr('Zapisano','Saved');
   button.innerHTML='<b>'+esc(entry.code||entry.suggested||'…')+'</b><span>'+esc(club(entry.side))+' · Z'+entry.zone+'</span><small>'+status+' ›</small>';
  }
+}
+
+function tipTable(stats,filter,players=false){
+ const rows=[];
+ const values=t=>[t.attempts,t.successful,t.errors,t.continued,Math.round(t.success)+'%',Math.round(t.efficiency)+'%'];
+ for(const side of scopedSides(filter)){
+  const total=stats.teams[side+'|A']?.tips;
+  if(!total?.attempts)continue;
+  if(!players)rows.push([club(side),...values(total)]);
+  else for(const [key,g] of Object.entries(stats.players)){
+   const [team,n]=key.split('|');
+   if(team===side&&g.tips.attempts)rows.push([club(side)+' · #'+n,...values(g.tips)]);
+  }
+ }
+ return detailTable(players?tr('Kiwki zawodników','Player tips'):tr('Kiwki','Tip attacks'),
+  [players?tr('Zawodnik','Player'):tr('Zespół','Team'),'N','+','−','=',tr('Skut.','Success'),tr('Efekt.','Efficiency')],rows,players?'playerTips':'teamTips');
 }

@@ -184,7 +184,7 @@ function buildSlides({stats,filter,scores,title,scope,coverage,note,poorSummary}
  }
  const rotations=report.querySelector('.rotationTable');
  if(rotations)add(report.querySelector('.rotationHead').textContent,rotations.outerHTML);
- for(const table of report.querySelectorAll('.participation')){
+ for(const table of report.querySelectorAll('.teamTips,.playerTips,.participation')){
   const rows=Array.from(table.tBodies[0].rows,row=>row.outerHTML);
   const batch=Math.ceil(rows.length/Math.max(1,Math.ceil(rows.length/6)));
   const title=table.closest('.tablescroll').previousElementSibling.textContent;

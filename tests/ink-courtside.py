@@ -28,7 +28,7 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     p.wait_for_selector('#matchDialog',state='hidden')
     expect(p.locator('#statsPane')).to_be_visible()
     expect(p.locator('#notesPane')).not_to_be_visible()
-    assert read("['E','10E+','10E-','10O','1+E'].every(v=>!Ink.parse(v))")
+    assert read("['10E+','10E-','10O','1+E'].every(v=>!Ink.parse(v))")
     assert read("Ink.parse('10e').skill==='E'")
     # Replay a stylus note through the actual zone and the offline worker.
     read('''() => {
@@ -50,10 +50,12 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('#flush')
     p.wait_for_function("db.entries[0]?.code==='10E'")
     expect(p.locator('#liveStats .metric-errors td').nth(1)).to_have_text('1')
+    assert read('db.score')==[0,1]
     click('#recentNote')
     if not p.locator('#log article details').evaluate('el=>el.open'):click('#log article summary')
     fill('#log .edit input','10S-')
     click('#log [data-act=accept]')
+    assert read("db.score")==[0,0]
     assert read("teamNumbers(Ink.summary(db.entries),'our').errors")==0
     assert read("teamNumbers(Ink.summary(db.entries),'our').mistakes")==1
     p.once('dialog',lambda d:d.accept())
@@ -70,6 +72,8 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     click('[data-suffix="E"]')
     click('[data-key="opp-2"] canvas')
     click('#penMode')
+    assert read('db.score')==[1,3]
+    for _ in range(4):click('#undoPoint')
     assert read("db.score")==[0,0]
     assert read("teamNumbers(Ink.summary(db.entries),'our').mistakes")==2
     assert read("teamNumbers(Ink.summary(db.entries),'our').errors")==3
@@ -145,7 +149,7 @@ with sync_playwright() as pw, TemporaryDirectory() as temp:
     expect(p.locator('#slide')).to_contain_text('25')
     expect(p.locator('#backSlide')).to_be_disabled()
     p.keyboard.press('ArrowRight')
-    expect(p.locator('#slide')).to_contain_text('Błędy indywidualne')
+    expect(p.locator('#slide')).to_contain_text('Błędy ogólne')
     # Swipe back to the opener with a touch-only input.
     read('''() => {
       const touch=x=>new Touch({identifier:1,target:slide,clientX:x,clientY:270});

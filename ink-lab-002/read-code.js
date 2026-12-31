@@ -90,12 +90,62 @@ async function takeError(lines){
  return false;
 }
 
-export async function readCode(strokes,aspect,roster,parse) {
+// Test the whole last letter before taking a rating off the stroke list.
+// A K must follow a rated attack. A lone E must compete with digits too.
+async function modifierVote(ink,letter){
+ let score=1,stable=true;
+ for(const factor of [1,.75,1.35]){
+  const sample=ink.map(line=>line.map(({x,y})=>({x:x*factor,y})));
+  const votes=await mixed.recognize(sample,{only:'0123456789ABDRSVETKekrsXxCc'});
+  const top=votes?.[0];
+  if(!top||top.char.toUpperCase()!==letter){
+   if(factor===1)return null;
+   stable=false;
+  }else if(factor===1)score=top.prob;
+ }
+ return {score,stable};
+}
+async function readModifier(lines,strokes,aspect,roster,parse){
+ if(!lines.length)return null;
+ const box=bounds(lines.flat());
+ if(lines.length<=4&&box.h&&box.w<1.3*box.h){
+  const vote=await modifierVote(lines,'E');
+  if(vote)return {code:'E',score:vote.score,auto:!!roster.length&&vote.stable&&vote.score>=.65,alternatives:['E']};
+ }
+ for(let n=1;n<=Math.min(4,lines.length-1);n++){
+  const tail=lines.slice(-n),prefix=lines.slice(0,-n);
+  const end=bounds(tail.flat()),start=bounds(prefix.flat());
+  if(!start.h||end.h<start.h*.38||end.w<.14*end.h||end.left<start.right-.07*start.h)continue;
+  const rating=takeRating(prefix.slice());
+  const letter=rating||['+','=','-'].includes(takeRating(prefix.slice(0,-1)))?'K':'E';
+  if(letter==='E'&&n!==1)continue;
+  const vote=await modifierVote(tail,letter);
+  if(!vote)continue;
+  if(letter==='E'){
+   const error=await readCode(strokes.slice(0,-1),aspect,roster,parse,false,true);
+   if(!error)continue;
+   const score=error.score*vote.score;
+   return {...error,score,auto:error.auto&&vote.stable&&score>=.65};
+  }
+  const attack=await readCode(strokes.slice(0,-n),aspect,roster,parse,false);
+  if(!attack||!parse(attack.code+'K'))continue;
+  const score=attack.score*vote.score;
+  return {code:attack.code+'K',score,auto:attack.auto&&vote.stable&&score>=.65,
+   alternatives:attack.alternatives.map(c=>c+'K').filter(parse)};
+ }
+ return null;
+}
+
+export async function readCode(strokes,aspect,roster,parse,modifiers=true,markedError=false) {
  if(strokes.length>20)return null;
  const lines=strokes.filter(line=>line.length).map(line=>line.map(([x,y])=>({x:x*aspect*100,y:y*100})));
+ if(modifiers){
+  const result=await readModifier(lines,strokes,aspect,roster,parse);
+  if(result)return result;
+ }
  // The S *after* a rating describes set quality. An S before it
  // is still a serve. Require a rating between the jersey and the S.
- const personal=await takeError(lines);
+ const personal=markedError||await takeError(lines);
  let suffix='';
  if(!personal&&lines.length>=3){
   const prefix=lines.slice(0,-1), tail=lines.at(-1), box=bounds(tail);

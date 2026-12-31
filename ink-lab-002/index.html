@@ -124,7 +124,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 </style><link rel="stylesheet" href="home.css?v=81"><link rel="stylesheet" href="theme.css?v=80"><link rel="stylesheet" href="match.css?v=82"></head>
 <body>
 <header>
- <div class="courtBrand"><img src="inkscout-mark.png" width="44" height="44" alt=""><div><h1>INK<span>SCOUT</span> <small>008.2</small></h1><small id="status">ZAPIS LOKALNY</small></div></div>
+ <div class="courtBrand"><img src="inkscout-mark.png" width="44" height="44" alt=""><div><h1>INK<span>SCOUT</span> <small>009.0</small></h1><small id="status">ZAPIS LOKALNY</small></div></div>
  <strong id="fixture"></strong><div class="header-actions"><button id="matches">Start</button><button id="backup">Zapisz plik</button><button id="openCoachReport" class="primary">Raport trenera</button><button id="openSettings">Ustawienia</button><button data-help>Pomoc</button><button data-lang></button></div>
 </header>
 <main>
@@ -140,7 +140,7 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
   <div id="setBreak" hidden><b>Set zakończony</b><button id="reopenSet">Wznów set</button><button class="primary" id="startNext">Nowy set</button></div>
   <div class="surround"><div class="court" id="court"></div><i class="courtNet" aria-hidden="true"></i></div>
   <div class="court-footer"><div><small id="flightStatus" role="status"></small></div><button id="flush">Odczytaj teraz</button></div>
-  <div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="13+"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div>
+  <div id="learnPanel" class="learnpanel" hidden><div class="settings"><label id="codeLabel" hidden>Wzorzec kodu <input id="learnCode" placeholder="10+K, 10E, E"></label><strong id="learnStatus">Wybierz znak lub kod</strong></div><p id="learnHint">Napisz jedną próbkę w jednym polu, a następnie naciśnij ZAPISZ PRÓBKĘ.</p><div class="toolbar"><button id="learnSave" class="ourpoint">ZAPISZ PRÓBKĘ</button><button id="learnDiscard">Odrzuć bieżącą próbkę</button></div><div id="learnProgress"></div></div>
  </section>
  <section class="panel report" aria-label="Statystyki na żywo">
   <div id="matchTools">
@@ -326,13 +326,19 @@ main{max-width:1520px;margin:auto;gap:14px;padding:0 16px 16px;grid-template-col
 </dialog>
 <script src="language.js?v=80"></script><script>
 const Ink=(()=>{
-const skills={E:tr('Błąd osobisty','Personal error'),A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
-const alphabet='0123456789ABDRSVET+-,=!';
+const skills={E:tr('Błąd ogólny','General error'),A:tr('Atak','Attack'),B:tr('Blok','Block'),D:tr('Obrona','Dig'),R:tr('Przyjęcie','Reception'),S:tr('Zagrywka','Serve')};
+const alphabet='0123456789ABDRSVETK+-,=!';
 const norm=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
 function parse(raw){
- const s=norm(raw);let m=s.match(/^(\d{1,3})A?([+=-])S(?:ET)?$/);
+ const s=norm(raw);
+ let m=s.match(/^(\d{1,3})A?([+=-])(S(?:ET)?)?(K)?$/);
  const single=(n,skill,grade,poorSet=false)=>({number:String(Number(n)),members:[String(Number(n))],credit:String(Number(n)),skill,grade,poorSet});
- if(m)return single(m[1],'A',m[2],true);
+ if(m){
+  const attack=single(m[1],'A',m[2],!!m[3]);
+  if(m[4])attack.subtype='tip';
+  return attack;
+ }
+ if(s==='E')return {skill:'E',grade:'-',members:[],number:null,credit:null,poorSet:false};
  m=s.match(/^(\d{1,3})E$/);if(m)return single(m[1],'E','-');
  m=s.match(/^(\d{1,3})(?:R)?V$/);if(m)return single(m[1],'R','ov');
  m=s.match(/^(\d{1,3}(?:,\d{1,3}){1,2})B([+=-])$/);
@@ -372,10 +378,18 @@ function recogniseGlyphs(strokes,templates,roster=[]){
  return {code:a.code,d:a.d/gs.length,margin,auto:complete&&roster.length>0&&!a.weak&&margin>.04&&a.d/gs.length<.16,glyphs:gs.length};
 }
 function flatten(entries){const out=[],seen=new Set();const destinations=new Map(entries.filter(e=>e.state==='direction'&&e.sourceId&&e.targetZone>=1&&e.targetZone<=6).map(e=>[e.sourceId,e.targetZone]));for(const e of entries){if(e.state==='deleted'||!['auto','verified','provisional'].includes(e.state))continue;const batch=parseBatch(e.code.replace(/OV/gi,'V'));if(!batch)continue;for(let i=0;i<batch.length;i++){const id=e.id+':'+i;if(seen.has(id))continue;seen.add(id);const p=batch[i].parsed;const credit=e.credits?.[i];if(p.skill==='B'&&p.members.length>1&&p.members.includes(credit))p.credit=credit;out.push({...p,id,source:e.id,state:e.state,code:batch[i].code,rotation:e.rotation,side:e.side,zone:e.zone,targetZone:batch.length===1&&['A','S'].includes(p.skill)?destinations.get(e.id)??null:null,set:e.set,score:e.score,time:e.time});}}return out;}
-function blank(){return {n:0,'!':0,'+':0,'=':0,'-':0,ov:0,poor:0,points:0,errors:0,unassignedPoints:0,participation:0};}
-function add(g,p,individual=false){g.n++;g[p.grade]++;if(p.poorSet)g.poor++;if(p.skill==='B')g.participation++;const point=(['A','B'].includes(p.skill)&&p.grade==='+')||(p.skill==='S'&&p.grade==='!');
+function blank(){return {tips:{attempts:0,successful:0,errors:0,continued:0,success:null,efficiency:null},n:0,'!':0,'+':0,'=':0,'-':0,ov:0,poor:0,points:0,errors:0,unassignedPoints:0,participation:0};}
+function add(g,p,individual=false){
+ if(p.subtype==='tip'){
+  const tips=g.tips;
+  tips.attempts++;
+  tips[{'+':'successful','-':'errors','=':'continued'}[p.grade]]++;
+  tips.success=100*tips.successful/tips.attempts;
+  tips.efficiency=100*(tips.successful-tips.errors)/tips.attempts;
+ }
+ g.n++;g[p.grade]++;if(p.poorSet)g.poor++;if(p.skill==='B')g.participation++;const point=(['A','B'].includes(p.skill)&&p.grade==='+')||(p.skill==='S'&&p.grade==='!');
  if(point){if(!individual||p.skill!=='B'||p.credit===individual)g.points++;if(!individual&&p.skill==='B'&&!p.credit)g.unassignedPoints++;}
- if(p.grade==='-'&&['A','S'].includes(p.skill))g.errors++;
+ if(p.grade==='-'&&['A','S','E'].includes(p.skill))g.errors++;
 }
 function summary(entries,{side=null,set=null}={}){const events=flatten(entries).filter(e=>(!side||e.side===side)&&(!set||e.set===set)),teams={},players={},distribution={};for(const p of events){const tk=p.side+'|'+p.skill;add(teams[tk]??=blank(),p);for(const n of p.members){const k=p.side+'|'+n+'|'+p.skill;add(players[k]??=blank(),p,n);}if(p.skill==='A'&&p.zone>=1&&p.zone<=6){const k=p.side+'|'+p.zone;add(distribution[k]??=blank(),p);}}return {events,teams,players,distribution};}
 
@@ -474,10 +488,11 @@ function applyReading(entry,policy){
  const roster=db.rosters[entry.side];
  if(roster.length&&!parsed.members.every(n=>roster.includes(n)))return;
  const automatic=roster.length>0&&entry.recognition?.auto;
- if(!automatic&&policy!=='match')return;
+ if(!automatic&&(policy!=='match'||parsed.skill==='E'))return;
  entry.code=entry.suggested;
  entry.parsed=parsed;
  entry.state=automatic?'auto':'provisional';
+ if(automatic)syncErrorPoint(entry);
 }
 function recoverPending(){
  for(const entry of db.entries){
@@ -496,10 +511,10 @@ $('recoverNotes').onclick=()=>{
 };
 function recogniseResult(id,r,job){const e=db.entries.find(x=>x.id===id);if(!e||e.state!=='pending'||e.code||jobs.get(id)!==job)return;jobs.delete(id);e.suggested=r?.code||'';e.alternatives=r?.alternatives||[];e.method=r?.method||'';e.recognition=r?{score:r.score??null,d:r.d??null,margin:r.margin??null,limit:r.limit??null,auto:!!r.auto}:null;e.rev=(e.rev||0)+1;
  applyReading(e,e.readPolicy||db.policy);
- if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'008.2'};
+ if(!e.firstRead)e.firstRead={code:e.suggested,method:e.method,automatic:e.state==='auto',version:'009.0'};
  deferSave();deferReport();}
 function enqueueRecognition(e){if(!worker)return;try{const job=++jobCounter;jobs.set(e.id,job);worker.postMessage({id:e.id,job,aspect:e.aspect||2.15,strokes:e.strokes,templates:db.templates,roster:db.rosters[e.side]||[]});}catch{jobs.delete(e.id);}}
-try{worker=new Worker('recogniser-0022.js?v=80');worker.onmessage=e=>{
+try{worker=new Worker('recogniser-0022.js?v=90');worker.onmessage=e=>{
  if(e.data.type==='fallback'){
   $('engineStatus').textContent=tr('Model pisma niedostępny · aktywne rozpoznawanie zapasowe','Handwriting model unavailable · using fallback');
   return;
@@ -508,7 +523,7 @@ try{worker=new Worker('recogniser-0022.js?v=80');worker.onmessage=e=>{
 
 function trainingLabel(){const v=$('training').value;return v==='@code'?Ink.norm($('learnCode').value):v;}
 function updateLearning(message=''){if(typeof libraryLimit!=='undefined')renderLibrary();const mode=$('training').value,label=trainingLabel(),k=Ink.sampleKey(label),count=k?(db.templates[k]?.length||0):0;$('learnPanel').hidden=!mode;$('codeLabel').hidden=mode!=='@code';$('learnStatus').textContent=message||(k?tr('Wzorzec ','Sample ')+label+' · '+count+tr(' zapisanych próbek',' saved samples'):tr('Wpisz poprawny kod, np. 13+','Enter a valid code such as 13+'));$('learnProgress').textContent=Object.entries(db.templates).map(([k,a])=>k.replace(/^code:/,'')+': '+a.length).join(' · ')||tr('Brak wzorców. Pierwsza próbka jeszcze przed nami.','No samples yet.');}
-function flush(k){clearTimeout(timers[k]);delete timers[k];if(active){schedule(k);return false;}const d=db.drafts[k];if(!d?.strokes?.length)return true;const [side,z]=k.split('-');const e={id:d.id||uid(),rev:1,readPolicy:db.policy,side,zone:Number(z),set:d.set,score:d.score,time:d.time,rotation:d.rotation,aspect:d.aspect,strokes:d.strokes,suggested:'',code:'',parsed:null,state:'pending'};
+function flush(k){clearTimeout(timers[k]);delete timers[k];if(active){schedule(k);return false;}const d=db.drafts[k];if(!d?.strokes?.length)return true;const [side,z]=k.split('-');const e={id:d.id||uid(),rev:1,rallyIndex:d.rallyIndex,readPolicy:db.policy,side,zone:Number(z),set:d.set,score:d.score,time:d.time,rotation:d.rotation,aspect:d.aspect,strokes:d.strokes,suggested:'',code:'',parsed:null,state:'pending'};
  if(d.training){e.state='training';e.training=d.training;const tk=Ink.sampleKey(d.training);if(!tk||!d.strokes.some(s=>s.length>1)){updateLearning(tr('Próbka zbyt krótka lub nieprawidłowa. Napisz pełny znak/kod.','Invalid or too short. Write a full character or code.'));return false;}
  Ink.teach(db.templates,d.training,d.strokes,e.id);}
  const prior=db.entries.find(x=>x.id===e.id);if(prior){prior.strokes=d.strokes;prior.rev=(prior.rev||0)+1;}else db.entries.push(e);delete db.drafts[k];if(!save()){db.drafts[k]=d;updateLearning(tr('Błąd zapisu. Próbka pozostaje na boisku.','Save failed. Sample remains on court.'));return false;}draw(k);deferReport();
@@ -522,7 +537,8 @@ function pos(e,r){return [Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.
 function mode(){return $('inputMode').value;}
 function note(name,kind,id){diagnostic.counts[name]=(diagnostic.counts[name]||0)+1;diagnostic.events.push({event:name,kind,id,t:Date.now()});if(diagnostic.events.length>300)diagnostic.events.shift();clearTimeout(diagTimer);diagTimer=setTimeout(()=>{$('diagnostic').textContent=tr('Wejście ','Input ')+mode()+' · '+Object.entries(diagnostic.counts).map(([k,v])=>k+': '+v).join(' · ');},700);}
 const library=[
- [tr('Błąd osobisty','Personal error'),['E'],[tr('utrata punktu · wynik zmień ręcznie','point lost · score manually')]],
+ [tr('Błąd ogólny','General error'),['E'],[tr('punkt dla drugiej strony · bez numeru dla zespołu','point to other side · omit number for team')]],
+ [tr('Kiwka','Tip'),['+K','=K','-K','+SK','=SK','-SK'],[tr('punkt','kill'),tr('w grze','in play'),tr('błąd','error'),tr('punkt po złej wystawie','kill after poor set'),tr('w grze po złej wystawie','in play after poor set'),tr('błąd po złej wystawie','error after poor set')]],
  [tr('Atak','Attack'),['+','=','-','+S','=S','-S'],[tr('punkt','kill'),tr('w grze','in play'),tr('błąd','error'),tr('punkt po złej wystawie','kill after a poor set'),tr('w grze po złej wystawie','in play after a poor set'),tr('błąd po złej wystawie','error after a poor set')]],
  [tr('Zagrywka','Serve'),['S!','S+','S=','S-'],[tr('as','ace'),tr('trudna','difficult'),tr('łatwa','easy'),tr('błąd','error')]],
  [tr('Przyjęcie','Reception'),['R!','R+','R=','R-','V'],[tr('perfekcyjne','perfect'),tr('pozytywne','positive'),tr('słabe','poor'),tr('negatywne','negative'),tr('przechodzące','overpass')]],
@@ -537,7 +553,7 @@ function updateQuick(){
  $('players').innerHTML=[...numbers].map(n=>'<button data-number="'+n+'" class="'+(number===n?'primary':'')+'">'+n+'</button>').join('');
  $('codes').innerHTML=library.map(([name,codes,labels])=>'<div><span>'+name+'</span>'+codes.map((code,i)=>
   '<button title="'+labels[i]+'" data-suffix="'+code+'" class="'+(quickSuffix===code?'primary':'')+'">'+code+'</button>').join('')+'</div>').join('');
- $('selection').textContent=(number||'#')+quickSuffix;
+ $('selection').textContent=(number||(quickSuffix==='E'?'':'#'))+quickSuffix;
 }
 $('quick').onclick=e=>{
  if(e.target.dataset.number)$('number').value=e.target.dataset.number;
@@ -567,12 +583,13 @@ function quickEntry(a){
  const roster=db.rosters[side];
  delete db.drafts[a.k];
  draw(a.k);
- if(!/^\d{1,3}$/.test($('number').value)||!parsed||roster.length&&!roster.includes(parsed.number)){
+ if(code!=='E'&&(!/^\d{1,3}$/.test($('number').value)||!parsed||roster.length&&!roster.includes(parsed.number))){
   $('flightStatus').textContent=tr('Wpisz numer zawodnika z tej drużyny.','Enter a number on this team.');
   return;
  }
- const entry={id:uid(),rev:1,side,zone:Number(z),code,parsed,rotation:db.rotation?.zone,state:'verified',time:new Date().toISOString(),set:db.set,score:[...db.score],strokes:[]};
+ const entry={id:uid(),rev:1,rallyIndex:db.points.length,side,zone:Number(z),code,parsed,rotation:db.rotation?.zone,state:'verified',time:new Date().toISOString(),set:db.set,score:[...db.score],strokes:[]};
  db.entries.push(entry);
+ syncErrorPoint(entry);
  $('flightStatus').textContent=code+' · '+sideName(side)+' Z'+z;
  if(a.crossing&&directionSource(entry))saveDirection(a,entry.id);
  else if(a.crossing){
@@ -587,7 +604,7 @@ function begin(zone,point,id,type,stream){
  if(active){if(type==='pen')finish(active.pointer,'new-contact');else return false;}
  const k=zone.dataset.key,c=zone.querySelector('canvas');if(type==='pen')lastPen=Date.now();lastInput=Date.now();clearTimeout(timers[k]);clearTimeout(saveTimer);
  const [w,h]=canvasSize(c);if(c.width!==w||c.height!==h)draw(k);const rect=c.getBoundingClientRect();
- if(!db.drafts[k])db.drafts[k]={id:uid(),rotation:db.rotation?.zone,aspect:rect.width/rect.height,training:trainingLabel(),set:db.set,score:[...db.score],time:new Date().toISOString(),strokes:[]};
+ if(!db.drafts[k])db.drafts[k]={id:uid(),rallyIndex:db.points.length,rotation:db.rotation?.zone,aspect:rect.width/rect.height,training:trainingLabel(),set:db.set,score:[...db.score],time:new Date().toISOString(),strokes:[]};
  const stroke=[pos(point,rect)];db.drafts[k].strokes.push(stroke);const flight=$('flightInk'),boardRect=flight.getBoundingClientRect();
  flight.getContext('2d').clearRect(0,0,flight.width,flight.height);
  active={k,c,rect,stroke,flight,boardRect,path:[pos(point,boardRect)],pointer:id,type,stream};
@@ -693,7 +710,7 @@ window.addEventListener('touchend',touchEnd,{passive:false,capture:true});window
 court.addEventListener('contextmenu',stop);court.addEventListener('selectstart',stop);
 for(const event of ['gesturestart','gesturechange','gestureend'])court.addEventListener(event,stop,{passive:false});
 $('inputMode').addEventListener('change',()=>{if(active)finish(active.pointer,'mode-change');note('mode',mode(),0);});
-$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'008.2',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
+$('diagExport').onclick=()=>{const blob=new Blob([JSON.stringify({version:'009.0',mode:mode(),counts:diagnostic.counts,events:diagnostic.events,agent:navigator.userAgent},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='ink-input-diagnostic.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);};
 function redrawAll(){if(active){resizePending=true;return;}for(const [side,z] of zones)draw(key(side,z));const flight=$('flightInk');[flight.width,flight.height]=canvasSize(flight);}
 window.addEventListener('resize',()=>requestAnimationFrame(redrawAll));
 window.addEventListener('pagehide',()=>{clearTimeout(saveTimer);if(!blocked)save();});
@@ -786,7 +803,7 @@ function renderReport(){
  const credit=(batch||[]).map((b,i)=>b.parsed.skill==='B'&&b.parsed.members.length>1?tr('<label>Autor bloku ','<label>Block credit ')+(i+1)+' <select data-credit="'+i+tr('"><option value="">Nieustalony</option>','"><option value="">Unknown</option>')+b.parsed.members.map(n=>'<option value="'+n+'" '+(e.credits?.[i]===n?'selected':'')+'>#'+n+'</option>').join('')+'</select></label>':'').join('');
  const target=links.get(e.id)?.targetZone;
  const picker=directionSource(e)?tr('<label>Cel <select class="target"><option value="">Bez kierunku</option>','<label>Target <select class="target"><option value="">No direction</option>')+[1,2,3,4,5,6].map(z=>'<option value="'+z+'" '+(target===z?'selected':'')+'>Z'+e.zone+' → Z'+z+'</option>').join('')+'</select></label>':'';
- return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+esc(sideName(e.side))+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>Ink.skills[x.parsed.skill]+' · #'+x.parsed.members.join(',')+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
+ return '<article data-id="'+esc(e.id)+'" class="'+(needsReview(e)?e.state:'done')+'"><div class="meta">SET '+e.set+' · '+e.score.join(':')+(e.rotation?' · R'+e.rotation:'')+' · '+esc(sideName(e.side))+' Z'+e.zone+' · '+new Date(e.time).toLocaleTimeString(language)+'</div><div class="event">'+(e.strokes.length?mini(e.strokes):'')+'<div><b>'+esc(training?tr('NAUKA ','TRAIN ')+e.training:e.code||e.suggested||(jobs.has(e.id)?tr('Odczytuję…','Reading…'):tr('Wpisz kod','Enter code')))+'</b><small>'+esc(training?tr('Przykład znaku','Character sample'):batch?batch.map(x=>(x.parsed.subtype==='tip'?tr('Kiwka','Tip'):Ink.skills[x.parsed.skill])+(x.parsed.members.length?' · #'+x.parsed.members.join(','):tr(' · zespół',' · team'))+' · '+x.parsed.grade+(x.parsed.poorSet?tr(' · zła wystawa',' · poor set'):'')).join(' / '):tr('Do weryfikacji','Needs review'))+'</small><small>'+({auto:tr('✓ W statystykach','✓ In stats'),verified:tr('✓ W statystykach','✓ In stats'),provisional:tr('✓ W statystykach · wstępny','✓ In stats · provisional'),pending:jobs.has(e.id)?tr('Trwa odczyt','Reading'):!e.suggested?tr('Brak kodu · poza statystykami','Missing code · excluded'):Ink.parse(e.suggested)?.skill==='E'?tr('Potwierdź E przed przyznaniem punktu','Confirm E before awarding the point'):db.policy==='match'?tr('Sprawdź numer w kadrze · poza statystykami','Check roster number · excluded'):tr('Poza statystykami · tryb ','Excluded · mode ')+(db.policy==='safe'?tr('bezpieczny','safe'):tr('ręczny','manual')),training:tr('Kalibracja','Calibration')}[e.state]||'')+'</small></div></div>'+(target?' <small>Z'+e.zone+' → Z'+target+'</small>':'')+(training?'':('<details '+(e.state==='pending'||$('pendingOnly').checked||expanded.has(e.id)?'open':'')+tr('><summary>Edytuj</summary><div class="edit"><input aria-label="Kod zagrania" value="','><summary>Edit</summary><div class="edit"><input aria-label="Play code" value="')+esc(e.code||e.suggested)+tr('" placeholder="np. 13+;9R!"><button data-act="accept">Zapisz</button><button data-act="remove" class="danger">Usuń</button></div>','" placeholder="e.g. 13+;9R!"><button data-act="accept">Save</button><button data-act="remove" class="danger">Delete</button></div>')+picker+(suggestions?'<div class="suggestions">'+suggestions+'</div>':'')+credit+(needsReview(e)?tr('<button class="sampleExport" data-act="sample">Pobierz próbkę pisma</button>','<button class="sampleExport" data-act="sample">Download handwriting sample</button>'):'')+'</details>'))+'</article>';}).join('')||tr('<p class="muted">Napisz kod na boisku.</p>','<p class="muted">Write a code on the court.</p>');
  renderStatistics(stats,filter);
  renderLive(stats,filter,all);
  renderDirectionQueue(filter);
@@ -964,9 +981,9 @@ function openCoachReport(){
   '<h3>'+tr('Wynik','Scoreboard')+'</h3>'+scoreTable+
   '<div class="coach-metrics">'+metricCards+'</div>'+
   '<small class="coverage">'+coverage+(note?' · '+note:'')+'</small>'+
-  poorSummary+rotation+
+  poorSummary+tipTable(stats,filter)+rotation+
   '<h3 class="detailHeading">'+tr('Statystyki drużynowe','Team statistics')+'</h3><div class="tablescroll">'+copyTable('teamSummary')+'</div>'+
-  '<div class="detailStart'+(separate?' newPage':'')+'"></div>'+errors+$('participation').innerHTML+
+  '<div class="detailStart'+(separate?' newPage':'')+'"></div>'+errors+tipTable(stats,filter,true)+$('participation').innerHTML+
   '<h3>'+tr('Statystyki zawodników','Player statistics')+'</h3><div class="tablescroll">'+copyTable('summary')+'</div>'+
   '<small>'+tr('N oznacza liczbę prób. W bloku grupowym każdy ma udział, a punkt otrzymuje ustalony autor.','N counts attempts. Each blocker gets a participation, only the credited blocker gets the point.')+'</small>'+
   (hasOrigins?'<h3 class="map-start">'+mapTitles[0]+'</h3><small>'+tr('Udział w atakach ze znaną strefą wykonania oraz punkty z ataku.','Share of attacks with a known origin and kills from each zone.')+'</small>'+
@@ -996,7 +1013,9 @@ $('log').addEventListener('click',e=>{const b=e.target.closest('button[data-act]
  if(b.dataset.act==='suggest'){const input=a.querySelector('input');input.value=b.dataset.code;input.focus();return;}if(b.dataset.act==='remove'){if(!confirm(tr('Usunąć notatkę ze statystyk? Oryginalny zapis pozostanie w kopii.','Remove note from stats? Original stays in the backup.')))return;entry.state='deleted';Ink.forget(db.templates,entry.id);jobs.delete(entry.id);}
  else{const batch=Ink.parseBatch(a.querySelector('input').value);if(!batch){alert(tr('Kod nieznany. Przykłady: 10E, 13+, 13-set, 9V, 10S!, 12,8B+.','Unknown code. Examples: 10E, 13+, 13-set, 9V, 10S!, 12,8B+.'));return;}
  const roster=db.rosters[entry.side]||[];if(roster.length&&batch.some(x=>x.parsed.members.some(n=>!roster.includes(n)))){alert(tr('Numer spoza zapisanej kadry. Popraw kod lub kadrę.','Number outside roster. Correct the code or roster.'));return;}
+ entry.originalCode??=entry.code||entry.suggested;
  const nextCode=batch.map(x=>x.code).join(';');const corrected=batch.length===1&&nextCode!==(entry.code||entry.suggested);if(entry.code!==nextCode){entry.credits={};Ink.forget(db.templates,entry.id);}entry.code=nextCode;entry.parsed=batch.length===1?batch[0].parsed:null;entry.state='verified';jobs.delete(entry.id);if(corrected&&entry.strokes.length)Ink.teach(db.templates,nextCode,entry.strokes,entry.id);}
+ syncErrorPoint(entry);
  entry.rev=(entry.rev||0)+1;save();renderReport();updateLearning();
  if(entry.state==='verified'&&Object.values(db.templates).some(samples=>samples.some(s=>s.id===entry.id))){
   for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);
@@ -1066,9 +1085,11 @@ $('correctMany').onsubmit=event=>{
  }
  for(const entry of selected){
   jobs.delete(entry.id);
+  entry.originalCode??=entry.code||entry.suggested;
   entry.code=code;
   entry.parsed=parsed;
   entry.state='verified';
+  syncErrorPoint(entry);
   entry.rev++;
   Ink.forget(db.templates,entry.id);
   Ink.teach(db.templates,code,entry.strokes,entry.id);
@@ -1082,9 +1103,12 @@ $('correctMany').onsubmit=event=>{
 $('retry').onclick=()=>{if(!worker){alert(tr('Silnik rozpoznawania nie działa. Odśwież stronę.','Recognition unavailable. Refresh.'));return;}for(const e of db.entries.filter(e=>e.state==='pending')){e.readPolicy=db.policy;enqueueRecognition(e);}$('status').textContent=tr('Ponowna analiza oczekujących notatek','Retrying pending notes');};
 
 $('rosterSave').onclick=()=>{const read=id=>[...new Set($(id).value.split(/[,;\s]+/).filter(Boolean).map(n=>/^\d{1,3}$/.test(n)?String(Number(n)):null))];const our=read('rosterOur'),opp=read('rosterOpp');if((db.fixture&&!our.length)||our.includes(null)||opp.includes(null)){alert(tr('Podaj numery oddzielone przecinkiem.','Enter comma-separated numbers.'));return;}if(!validRotation(db.rotation,our)){alert(rotationError(db.rotation));return;}db.rosters={our,opp};updateQuick();save();renderReport();for(const pending of db.entries.filter(e=>e.state==='pending').slice(-40))enqueueRecognition(pending);};
-$('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','target_zone','members','credit','skill','grade','poor_set','code','time','status','rotation'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.targetZone??'',e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time,e.state,e.rotation??''])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
+$('csv').onclick=()=>{const rows=[['id','source','set','score_our','score_opp','side','zone','target_zone','members','credit','skill','grade','poor_set','code','time','status','rotation','attack_subtype'],...Ink.summary(db.entries,reportFilter()).events.map(e=>[e.id,e.source,e.set,...e.score,e.side,e.zone,e.targetZone??'',e.members.join('|'),e.credit??'',e.skill,e.grade,e.poorSet?'1':'0',e.code,e.time,e.state,e.rotation??'',e.subtype??''])];const safe=x=>{let v=String(x??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};const blob=new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ink-scout.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);};
 function flushAll(){if(active||blocked)return false;Object.keys(db.drafts).forEach(flush);renderReport();return Object.keys(db.drafts).length===0;}
-document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);db.points.push({set:db.set,side,score:[...db.score],rotation:db.rotation,time:new Date().toISOString()});db.rotation=afterRally(db.rotation,side);db.score[side]++;save();renderReport();});
+document.querySelectorAll('[data-point]').forEach(b=>b.onclick=()=>{if(!flushAll())return;const side=Number(b.dataset.point);const last=db.points.at(-1);
+ if(last?.errorSource&&last.set===db.set&&last.side===side&&!db.entries.some(e=>e.rallyIndex===db.points.length&&e.state!=='deleted')&&
+    !confirm(tr('Punkt za E już zapisany. Dodać kolejny punkt?','E already scored. Add another point?')))return;
+ scoreRally(side);save();renderReport();});
 $('flush').onclick=flushAll;
 $('resetLearning').onclick=()=>{if(confirm(tr('Usunąć wyuczone wzorce? Notatki i raport pozostaną.','Clear samples? Notes and report will remain.'))){db.templates={};save();renderReport();updateLearning();}};
 function matchLabel(fixture){
@@ -1131,7 +1155,7 @@ $('matchForm').onsubmit=e=>{
  }
  loadMatch(BASE+':match:'+uid(),{schema:2,policy:preferences.policy,rotation,startRotation:rotation,fixture,rosters,players:team.players.filter(p=>rosters.our.includes(p.number)&&(!team.name||fixture.home===team.name)),set:1,score:[0,0],points:[]});
 };
-</script><script src="fflate/fflate-0.8.4.js"></script><script src="home.js?v=81"></script><script src="rotation.js?v=80"></script><script src="match-actions.js?v=80"></script><script src="profile.js?v=81"></script><script src="help.js?v=81"></script><script src="live.js?v=80"></script><script src="report.js?v=80"></script><script>
+</script><script src="fflate/fflate-0.8.4.js"></script><script src="home.js?v=90"></script><script src="rotation.js?v=80"></script><script src="match-actions.js?v=90"></script><script src="profile.js?v=81"></script><script src="help.js?v=90"></script><script src="live.js?v=90"></script><script src="report.js?v=90"></script><script>
 recover();
 if(!blocked){
  if(!['match','safe','manual'].includes(db.policy)){
@@ -1157,7 +1181,7 @@ $('renameTeam').onsubmit=event=>{
 };
 if('serviceWorker' in navigator){
  navigator.serviceWorker.register('../sw.js').then(()=>navigator.serviceWorker.ready).then(async()=>{
-  const ready=await caches.has('volley-tactics-ink-0082');
+  const ready=await caches.has('volley-tactics-ink-0090');
   if(ready)$('offlineState').textContent=tr('Pliki do pracy offline zapisane','Ready offline');
  }).catch(()=>{$('offlineState').textContent=tr('Sprawdź połączenie przed pracą offline','Check connection before going offline');});
 }
@@ -1173,6 +1197,7 @@ for(const entry of db.entries){
  if(entry.alternatives)entry.alternatives=entry.alternatives.map(code=>code.replace(/OV/gi,'V'));
 }
 document.querySelector('.code-guide').innerHTML=library.map(([name,codes,labels])=>'<div><dt>'+name+'</dt>'+codes.map((code,i)=>'<dd><b>13'+code+'</b> · '+labels[i]+'</dd>').join('')+'</div>').join('')+tr('<div><dt>Blok grupowy</dt><dd>12,8B+ · jeden punkt</dd></div>','<div><dt>Group block</dt><dd>12,8B+ · one point</dd></div>');
+document.querySelector('.code-guide').innerHTML+=tr('<div><dt>E</dt><dd>Błąd zespołu bez numeru</dd></div>','<div><dt>E</dt><dd>Team error without a number</dd></div>');
 for(const e of db.entries){
  if(e.code&&/OV/i.test(e.code)){e.code=e.code.replace(/OV/gi,'V');e.rev++;}
 }

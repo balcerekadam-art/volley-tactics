@@ -40,7 +40,7 @@ with sync_playwright() as pw:
         click('[data-suffix="E"]')
         click('[data-key="our-4"] canvas')
         click('#penMode')
-        for _ in range(i):click('[data-point="1"]')
+        for _ in range(i):click('[data-point="0"]')
         click('[data-panel=maps]')
         click('#matches')
     click('.tabs [data-page=archive]')
@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         assert len(names)==4 and 'README.txt' in names and 'profile.json' in names
         matches=[name for name in names if name.startswith('matches/')]
         assert len(set(matches))==2 and all('Łódź' in name and '..' not in name for name in matches)
-        assert sorted(json.loads(archive.read(name))['score'] for name in matches)==[[0,1],[0,2]]
+        assert sorted(json.loads(archive.read(name))['score'] for name in matches)==[[1,1],[2,1]]
         assert all('templates' not in json.loads(archive.read(name)) for name in matches)
         def upload(name):
             return {'name':Path(name).name,'mimeType':'application/json','buffer':archive.read(name)}

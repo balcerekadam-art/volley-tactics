@@ -265,6 +265,12 @@ function validateMatch(data){
  check(data?.schema===2&&validSet(data.set)&&validScore(data.score)&&Array.isArray(data.entries));
  check(['our','opp'].every(side=>Array.isArray(data.rosters?.[side])&&data.rosters[side].every(number)));
  check(Array.isArray(data.points)&&data.points.every(p=>validSet(p.set)&&p.set<=data.set&&(p.score==null||validScore(p.score))&&[0,1].includes(p.side)));
+ const sources=new Set();
+ for(const point of data.points){
+  if(point.errorSource==null)continue;
+  check(validId(point.errorSource)&&!sources.has(point.errorSource)&&validScore(point.score));
+  sources.add(point.errorSource);
+ }
  if(data.fixture)check(validShortName(data.fixture.shortName)&&typeof data.fixture.home==='string'&&typeof data.fixture.opponent==='string'&&
   typeof data.fixture.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(data.fixture.date));
  if(data.players)check(Array.isArray(data.players)&&data.players.every(p=>number(p.number)&&
@@ -294,6 +300,7 @@ function validateMatch(data){
  }
  const ids=new Set();
  function validateInk(e){
+  if(e.rallyIndex!=null)check(Number.isSafeInteger(e.rallyIndex)&&e.rallyIndex>=0);
   check(validId(e.id)&&!ids.has(e.id)&&validScore(e.score)&&validSet(e.set)&&e.set<=data.set&&
    typeof e.time==='string'&&validStrokes(e.strokes));
   ids.add(e.id);

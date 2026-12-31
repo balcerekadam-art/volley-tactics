@@ -82,7 +82,7 @@ From the repository root with the app on localhost:3000 run node tests/ink-recog
 ### Ink Scout 008.0
 
 - The orange writing court keeps the same twelve input regions. The sidebar opens with team statistics and remembers the last panel on this device. A pending-count badge links to Notes.
-- Write a number followed by a capital E, for example 10E. Each entry counts as a personal error and adds one to that side’s individual errors. The scoreboard stays manual. The E total excludes attack and serve errors.
+- In 008.x only (superseded by 009.0): Write a number followed by a capital E, for example 10E. Each entry counts as a personal error and adds one to that side’s individual errors. The scoreboard stays manual. The E total excludes attack and serve errors.
 - Tap Edit beside the score to correct the score, set number, serve or formation. Renumbering moves all current-set records together. Previous sets are protected. Score adjustments never generate synthetic rallies. End set pauses play and can be reversed until the next set starts. JSON files retain corrected scores, original rally snapshots and the pause state.
 - Coach report uses the current team and set filters. Present supports swipes, buttons and keyboard navigation. Print and Download PDF work offline.
 
@@ -99,3 +99,10 @@ exports remain available. No ZIP contents are uploaded to a service.
 
 See Help for offline license notices and fflate/README.md for package provenance.
 Run `python3 tests/ink-backup.py` against localhost:3000 for the offline restore test.
+
+### Ink Scout 009.0 — Mission 01
+
+- Append K to an attack, including after S or SET. For example, 10+K scores a kill, 10-K records an attack error and 10=K keeps the rally alive. 10+SK is a successful tip after a poor set. Use the usual point buttons for attacks. K is a subtype, counted once within attacks. Success is kills divided by attempts. Efficiency subtracts errors from kills before division. With no tips the rates are null and the table is hidden.
+- 10E records one general error against player 10 and their team. E alone records one against the team only. Both automatically give the other side a point when accepted on the current rally. Do not tap +1 again. Uncertain errors need confirmation. Letters are case insensitive.
+- Undo point keeps the note. Correcting or deleting the latest E can reverse its point and rotation. If later actions intervened, use Edit to reconcile the historical score. Late recognition after a manual point cannot add another point for the same rally.
+- Schema 2 stays in use. New optional fields include subtype on parsed attacks, rallyIndex, scoreUndone and originalCode on notes and errorSource on points. Existing scores are retained. Notes without rallyIndex never trigger automatic scoring. Existing Ink Profiles remain usable. CSV appends attack_subtype.

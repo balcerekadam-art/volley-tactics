@@ -27,6 +27,10 @@ function undoLast(){
   const i=db.points.findLastIndex(p=>p.set===db.set);
   if(i<0)return;
   const point=db.points.splice(i,1)[0];
+  if(point.errorSource){
+   const source=db.entries.find(e=>e.id===point.errorSource);
+   if(source){source.scoreUndone=true;source.rev++;}
+  }
   db.rotation=point.rotation||null;
   db.score[point.side]=Math.max(0,db.score[point.side]-1);
  }
@@ -263,3 +267,32 @@ function placeMatchTools(){
 }
 compactLayout.addEventListener('change',placeMatchTools);
 placeMatchTools();
+
+// An entry belongs to the rally open when it was written. Older exports
+// lack rallyIndex and already used a separately maintained scoreboard.
+function scoreRally(side,errorSource){
+ db.points.push({set:db.set,side,score:[...db.score],rotation:db.rotation,
+  time:new Date().toISOString(),errorSource});
+ db.rotation=afterRally(db.rotation,side);
+ db.score[side]++;
+}
+function syncErrorPoint(entry){
+ if(entry.rallyIndex==null)return;
+ const error=entry.state!=='deleted'&&Ink.parseBatch(entry.code)?.some(x=>x.parsed.skill==='E');
+ const point=db.points[entry.rallyIndex];
+ if(point?.errorSource===entry.id){
+  if(error)return;
+  if(point===db.points.at(-1)&&point.set===db.set&&!latestAction()&&!db.setEnded){
+   db.points.pop();
+   db.score=[...point.score];
+   db.rotation=point.rotation||null;
+  }else{
+   delete point.errorSource;
+   alert(tr('Poprawiono zapis. Sprawdź historyczny wynik w Korekcie.','Note corrected. Check the historical score in Edit.'));
+  }
+  return;
+ }
+ if(!error||entry.scoreUndone||db.setEnded||entry.set!==db.set||
+    entry.rallyIndex!==db.points.length||!entry.score.every((n,i)=>db.score[i]===n))return;
+ scoreRally(entry.side==='our'?1:0,entry.id);
+}

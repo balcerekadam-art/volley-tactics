@@ -1,11 +1,17 @@
 const Ink=(()=>{
-const skills={E:'Błąd osobisty',A:'Atak',B:'Blok',D:'Obrona',R:'Przyjęcie',S:'Zagrywka'};
-const alphabet='0123456789ABDRSVET+-,=!';
+const skills={E:'Błąd ogólny',A:'Atak',B:'Blok',D:'Obrona',R:'Przyjęcie',S:'Zagrywka'};
+const alphabet='0123456789ABDRSVETK+-,=!';
 const norm=s=>String(s).toUpperCase().replace(/\s/g,'').replace(/[−–]/g,'-');
 function parse(raw){
- const s=norm(raw);let m=s.match(/^(\d{1,3})A?([+=-])S(?:ET)?$/);
+ const s=norm(raw);
+ let m=s.match(/^(\d{1,3})A?([+=-])(S(?:ET)?)?(K)?$/);
  const single=(n,skill,grade,poorSet=false)=>({number:String(Number(n)),members:[String(Number(n))],credit:String(Number(n)),skill,grade,poorSet});
- if(m)return single(m[1],'A',m[2],true);
+ if(m){
+  const attack=single(m[1],'A',m[2],!!m[3]);
+  if(m[4])attack.subtype='tip';
+  return attack;
+ }
+ if(s==='E')return {skill:'E',grade:'-',members:[],number:null,credit:null,poorSet:false};
  m=s.match(/^(\d{1,3})E$/);if(m)return single(m[1],'E','-');
  m=s.match(/^(\d{1,3})(?:R)?V$/);if(m)return single(m[1],'R','ov');
  m=s.match(/^(\d{1,3}(?:,\d{1,3}){1,2})B([+=-])$/);
@@ -37,7 +43,7 @@ function codePrefix(raw){
   /^\d{1,3}(?:,\d{0,3}){1,2}$/.test(raw)||
   /^\d{1,3}(?:,\d{1,3}){1,2}B$/.test(raw)||
   /^\d{1,3}[ABDRS]?$/.test(raw)||
-  /^\d{1,3}(?:A?-SE?)$/.test(raw)||!!parse(raw);
+  /^\d{1,3}(?:A?[+=-]SE?)$/.test(raw)||!!parse(raw);
 }
 function recogniseGlyphs(strokes,templates,roster=[]){
  const gs=groups(strokes),keys=Object.keys(templates).filter(k=>k.length===1&&alphabet.includes(k)&&templates[k]?.length);
@@ -53,10 +59,18 @@ function recogniseGlyphs(strokes,templates,roster=[]){
  return {code:a.code,d:a.d/gs.length,margin,auto:complete&&roster.length>0&&!a.weak&&margin>.04&&a.d/gs.length<.16,glyphs:gs.length};
 }
 function flatten(entries){const out=[],seen=new Set();for(const e of entries){if(e.state==='deleted'||!['auto','verified'].includes(e.state))continue;const batch=parseBatch(e.code.replace(/OV/gi,'V'));if(!batch)continue;for(let i=0;i<batch.length;i++){const id=e.id+':'+i;if(seen.has(id))continue;seen.add(id);const p=batch[i].parsed;const credit=e.credits?.[i];if(p.skill==='B'&&p.members.length>1&&p.members.includes(credit))p.credit=credit;out.push({...p,id,source:e.id,code:batch[i].code,side:e.side,zone:e.zone,set:e.set,score:e.score,time:e.time});}}return out;}
-function blank(){return {n:0,'!':0,'+':0,'=':0,'-':0,ov:0,poor:0,points:0,errors:0,unassignedPoints:0,participation:0};}
-function add(g,p,individual=false){g.n++;g[p.grade]++;if(p.poorSet)g.poor++;if(p.skill==='B')g.participation++;const point=(['A','B'].includes(p.skill)&&p.grade==='+')||(p.skill==='S'&&p.grade==='!');
+function blank(){return {tips:{attempts:0,successful:0,errors:0,continued:0,success:null,efficiency:null},n:0,'!':0,'+':0,'=':0,'-':0,ov:0,poor:0,points:0,errors:0,unassignedPoints:0,participation:0};}
+function add(g,p,individual=false){
+ if(p.subtype==='tip'){
+  const tips=g.tips;
+  tips.attempts++;
+  tips[{'+':'successful','-':'errors','=':'continued'}[p.grade]]++;
+  tips.success=100*tips.successful/tips.attempts;
+  tips.efficiency=100*(tips.successful-tips.errors)/tips.attempts;
+ }
+ g.n++;g[p.grade]++;if(p.poorSet)g.poor++;if(p.skill==='B')g.participation++;const point=(['A','B'].includes(p.skill)&&p.grade==='+')||(p.skill==='S'&&p.grade==='!');
  if(point){if(!individual||p.skill!=='B'||p.credit===individual)g.points++;if(!individual&&p.skill==='B'&&!p.credit)g.unassignedPoints++;}
- if(p.grade==='-'&&['A','S'].includes(p.skill))g.errors++;
+ if(p.grade==='-'&&['A','S','E'].includes(p.skill))g.errors++;
 }
 function summary(entries,{side=null,set=null}={}){const events=flatten(entries).filter(e=>(!side||e.side===side)&&(!set||e.set===set)),teams={},players={},distribution={};for(const p of events){const tk=p.side+'|'+p.skill;add(teams[tk]??=blank(),p);for(const n of p.members){const k=p.side+'|'+n+'|'+p.skill;add(players[k]??=blank(),p,n);}if(p.skill==='A'&&p.zone>=1&&p.zone<=6){const k=p.side+'|'+p.zone;add(distribution[k]??=blank(),p);}}return {events,teams,players,distribution};}
 
@@ -114,6 +128,7 @@ const shapes={
  'R':'0,10 0,0 4,0 7,2 6,4 0,5|3,5 8,10',
  'S':'7,1 4,0 1,1 0,3 2,5 6,6 7,8 6,9 3,10 0,9',
  'V':'0,0 4,10 8,0',
+ 'K':'0,0 0,10|7,0 0,5 7,10',
  'E':'7,0 0,0 0,10 7,10|0,5 5,5',
  'T':'0,0 8,0|4,0 4,10',
  '+':'0,4 8,4|4,0 4,8',
@@ -235,7 +250,7 @@ function legacyRead(strokes,templates,roster,aspect){
 
 // The same worker also runs the local profile audit. Model loading is shared
 // by all notes, including replays started before the first load completes.
-const model=typeof WorkerGlobalScope==='undefined'?null:import('./read-code.js?v=80').catch(()=>null);
+const model=typeof WorkerGlobalScope==='undefined'?null:import('./read-code.js?v=90').catch(()=>null);
 self.onmessage=async e=>{
  const {id,job,strokes,templates,roster,type,aspect=1}=e.data;
  try{

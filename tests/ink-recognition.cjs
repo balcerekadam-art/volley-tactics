@@ -28,3 +28,24 @@ for(const [code,grade] of [['1+S','+'],['10=S','='],['10-S','-'],['13-set','-'],
 }
 assert.equal(vm.runInContext('Ink.parse("1S+").skill',ctx),'S');
 assert.equal(vm.runInContext('Ink.parse("10R=S")',ctx),null);
+const parseCode=code=>vm.runInContext('Ink.parse('+JSON.stringify(code)+')',ctx);
+for(const grade of ['+','-','=']){
+ for(const k of ['K','k']){
+  for(const params of ['','S','set']){
+   const p=parseCode('10'+grade+params+k);
+   assert.equal(p.skill,'A');
+   assert.equal(p.grade,grade);
+   assert.equal(p.subtype,'tip');
+   assert.equal(p.poorSet,!!params);
+  }
+  assert.equal(parseCode('10A'+grade+k).subtype,'tip');
+ }
+}
+for(const code of ['e','E','10E','10e']){
+ const p=parseCode(code);
+ assert.equal(p.skill,'E');
+ assert.equal(p.members.join(),code.length===1?'':'10');
+}
+for(const invalid of ['K','10K','10K+','10E+','10+KK','10S+K','10R=K','10B-K','E-','10+KS','O','10EK']){
+ assert.equal(parseCode(invalid),null,invalid);
+}
