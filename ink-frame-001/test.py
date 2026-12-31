@@ -30,7 +30,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Quiet) as server,sync_playwright() as p
     wait('primary.textContent==="BREAK"')
     p.wait_for_timeout(1100)
     js('primary.click();primary.click()')
-    wait('notice.textContent.startsWith("SAVED")')
+    wait('notice.textContent.startsWith("LOCAL SAVED")')
     assert js('track===preview.srcObject.getVideoTracks()[0] && track.readyState==="live"')
     assert js('document.querySelectorAll(".row").length')==1
     click('.row');wait('player.readyState>=2')

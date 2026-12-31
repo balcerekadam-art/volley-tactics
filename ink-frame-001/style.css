@@ -52,3 +52,26 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#ddd;font-
 section{min-width:0}
 #preview{position:absolute;inset:0}
 @media(max-width:380px){.controls button{font-size:14px;padding:8px}#primary{font-size:16px}.hud{font-size:12px;left:8px;right:8px}.hud>*{padding:5px}}
+.backupBar{margin-top:12px}
+.backupBar button{font-size:14px;flex:1}
+#centre{max-height:88vh}
+#centre .bar,#result{position:sticky;top:0;background:#121215;padding:7px 0;z-index:2}
+#result:not(:empty){bottom:0;top:auto;border-top:1px solid var(--red);color:white;padding:14px 0}
+#totals{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+#totals div{font-size:13px;color:#bbb;background:#202025;border-radius:10px;padding:10px}
+#totals strong{color:white;display:block;font-size:17px;margin-top:4px}
+#centre select,#operations button,#prepared{margin-top:8px}
+#centre h3,summary{margin:18px 0 6px;border-top:1px solid #333;padding-top:14px}
+#centre label{justify-content:flex-start;padding:4px}
+#interval{width:80px;height:40px;font-size:16px}
+#choices{max-height:210px;overflow:auto}
+#choices label{font-size:14px;border-bottom:1px solid #333;min-height:44px}
+#choices input{flex-shrink:0}
+#create,#folder{background:var(--red)}
+#operations[inert]{opacity:.55}
+.row{flex-wrap:wrap}
+#target{overflow-wrap:anywhere}
+#choices>div{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#choices button{font-size:13px;padding:5px 8px}
+#choices label{flex:1}
+#destination{overflow-wrap:anywhere}

@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#09090b">
-<title>InkFrame · 001.0 LAB</title>
+<title>InkFrame · 001.1 LAB</title>
 <link rel="manifest" href="app.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 <body>
-<header><div><h1>INK<span>FRAME</span> <small>001.0 LAB</small></h1>
+<header><div><h1>INK<span>FRAME</span> <small>001.1 LAB</small></h1>
 <p>Every rally. Nothing between.</p></div>
 <nav><button id="lang">PL</button><button id="diag"><svg viewBox="0 0 24 24" width="21" stroke="currentColor" fill="none" stroke-width="2"><path d="M1 12h5l4-9 4 18 4-9h5"/></svg><b data-t="Diagnostics|Diagnostyka"></b></button></nav></header>
 <main>
@@ -26,6 +26,8 @@
 </div>
 <div class="controls"><button id="primary" disabled></button><button id="end" disabled data-t="End session|Zakończ sesję"></button></div>
 <div class="settings"><select id="camera"></select><label><input id="audio" type="checkbox"> Audio</label></div>
+<div class="bar backupBar"><button id="backups" data-t="Backup Centre|Centrum kopii"></button><button id="nextSet"></button></div>
+<p id="target"></p><p id="reminder" class="warn"></p>
 <p role="status" id="notice"></p><p id="space"></p>
 </section>
 <aside><h2><span data-t="Rallies|Akcje"></span> <small id="count"></small></h2>
@@ -39,5 +41,38 @@
 <dialog id="watch"><div class="bar"><h2 id="title"></h2><button class="close">×</button></div>
 <video id="player" controls playsinline></video><a id="download" data-t="Download|Pobierz"></a>
 <button id="share" data-t="Share|Udostępnij"></button></dialog>
+<dialog id="centre">
+<div class="bar"><h2 data-t="Backup Centre|Centrum kopii"></h2><button class="close">×</button></div>
+<p data-t="All sessions · verification records the last successful readback. Files can be moved or deleted later.|Wszystkie sesje · weryfikacja dotyczy ostatniego odczytu. Pliki można później przenieść lub usunąć."></p>
+<div id="totals"></div>
+<p id="capacity"></p>
+<div id="operations">
+<h3 data-t="After each rally|Po każdej akcji"></h3>
+<p id="destination"></p>
+<button id="folder" data-t="Choose folder|Wybierz folder"></button>
+<button id="unlink" data-t="Disconnect|Odłącz"></button>
+<p id="retention"></p>
+<button id="persist" data-t="Request persistent storage|Poproś o trwałą pamięć przeglądarki"></button>
+<h3 data-t="Export original clips|Eksport oryginalnych nagrań"></h3>
+<select id="source"></select>
+<select id="range"></select>
+<div id="choices"></div>
+<p data-t="A download or share request does not verify a backup. Save the ZIP to Files, then select that file below to verify it. Use smaller selections for large sessions.|Pobranie ani udostępnienie nie potwierdza kopii. Zapisz ZIP w Plikach i wybierz go poniżej, aby sprawdzić. Duże sesje podziel na mniejsze części."></p>
+<button id="create" data-t="Prepare ZIP|Przygotuj ZIP"></button>
+<button id="saveAs" data-t="Write ZIP & verify|Zapisz ZIP i sprawdź"></button>
+<div id="prepared" hidden><a id="zipLink" data-t="Download ZIP|Pobierz ZIP"></a> <button id="zipShare" data-t="Share ZIP|Udostępnij ZIP"></button></div>
+<h3 data-t="Check a ZIP from Files|Sprawdź ZIP z Plików"></h3>
+<button id="verify" data-t="Verify against local clips|Porównaj z nagraniami lokalnymi"></button>
+<button id="restore" data-t="Restore missing clips|Przywróć brakujące filmy"></button>
+<input type="file" id="archiveInput" accept=".zip,application/zip" hidden>
+<details><summary data-t="Backup reminders|Przypomnienia"></summary>
+<label><span data-t="Every N rallies (0 disables)|Co N akcji (0 wyłącza)"></span><input id="interval" type="number" min="0" max="999"></label>
+<label><input type="checkbox" id="atSet"><span data-t="End of set|Koniec seta"></span></label>
+<label><input type="checkbox" id="atEnd"><span data-t="End of session|Koniec sesji"></span></label>
+<label><input type="checkbox" id="atLow"><span data-t="Critical storage|Krytyczny poziom pamięci"></span></label>
+</details>
+</div>
+<p id="result" role="status"></p>
+</dialog>
 <script type="module" src="app.js"></script>
 </body></html>
